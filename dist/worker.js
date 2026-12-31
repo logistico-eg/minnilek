@@ -237,7 +237,7 @@ ${r}
         <button class="btn block" type="submit">\u0627\u0628\u0639\u062A \u0627\u0644\u0637\u0644\u0628 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</button>
         <p class="hint center" style="margin-top:12px;color:#8a6b78">\u0647\u064A\u062A\u0641\u062A\u062D \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u0631\u0633\u0627\u0644\u0629 \u062C\u0627\u0647\u0632\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0648\u0627\u0644\u0633\u0639\u0631\u060C \u062A\u0628\u0639\u062A\u0647\u0627 \u0644\u0646\u0627 \u0628\u0636\u063A\u0637\u0629.</p>
       </form>
-    </div></section>`,head:`<script>${cn()}<\/script>`})}function cn(){return`
+    </div></section><script>${cn()}<\/script>`})}function cn(){return`
 const PKG=${JSON.stringify(he.map(t=>({id:t.id,name:t.name,price:t.price})))};
 const OWNER=${JSON.stringify(b.ownerWhatsApp)};
 const form=document.getElementById('order');
@@ -320,7 +320,7 @@ form.addEventListener('submit',(e)=>{
           <a class="btn ghost" id="r-open" target="_blank" rel="noopener">\u0627\u0641\u062A\u062D \u0627\u0644\u0647\u062F\u064A\u0629</a>
         </div>
       </div>
-    </div></section>`,head:`<script>${dn()}<\/script>`})}function dn(){return`
+    </div></section><script>${dn()}<\/script>`})}function dn(){return`
 const photos=[];
 const MAXP=10;
 const thumbs=document.getElementById('thumbs');
