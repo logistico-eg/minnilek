@@ -1,11 +1,2356 @@
-var sr=Object.create;var Ve=Object.defineProperty;var lr=Object.getOwnPropertyDescriptor;var cr=Object.getOwnPropertyNames;var dr=Object.getPrototypeOf,pr=Object.prototype.hasOwnProperty;var h=(t,e)=>()=>(e||t((e={exports:{}}).exports,e),e.exports);var fr=(t,e,r,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let o of cr(e))!pr.call(t,o)&&o!==r&&Ve(t,o,{get:()=>e[o],enumerable:!(n=lr(e,o))||n.enumerable});return t};var gr=(t,e,r)=>(r=t!=null?sr(dr(t)):{},fr(e||!t||!t.__esModule?Ve(r,"default",{value:t,enumerable:!0}):r,t));var Qe=h((vn,We)=>{We.exports=function(){return typeof Promise=="function"&&Promise.prototype&&Promise.prototype.then}});var R=h(_=>{var ye,ur=[0,26,44,70,100,134,172,196,242,292,346,404,466,532,581,655,733,815,901,991,1085,1156,1258,1364,1474,1588,1706,1828,1921,2051,2185,2323,2465,2611,2761,2876,3034,3196,3362,3532,3706];_.getSymbolSize=function(e){if(!e)throw new Error('"version" cannot be null or undefined');if(e<1||e>40)throw new Error('"version" should be in range from 1 to 40');return e*4+17};_.getSymbolTotalCodewords=function(e){return ur[e]};_.getBCHDigit=function(t){let e=0;for(;t!==0;)e++,t>>>=1;return e};_.setToSJISFunction=function(e){if(typeof e!="function")throw new Error('"toSJISFunc" is not a valid function.');ye=e};_.isKanjiModeEnabled=function(){return typeof ye<"u"};_.toSJIS=function(e){return ye(e)}});var oe=h(T=>{T.L={bit:1};T.M={bit:0};T.Q={bit:3};T.H={bit:2};function hr(t){if(typeof t!="string")throw new Error("Param is not a string");switch(t.toLowerCase()){case"l":case"low":return T.L;case"m":case"medium":return T.M;case"q":case"quartile":return T.Q;case"h":case"high":return T.H;default:throw new Error("Unknown EC Level: "+t)}}T.isValid=function(e){return e&&typeof e.bit<"u"&&e.bit>=0&&e.bit<4};T.from=function(e,r){if(T.isValid(e))return e;try{return hr(e)}catch{return r}}});var et=h((Cn,Ze)=>{function Xe(){this.buffer=[],this.length=0}Xe.prototype={get:function(t){let e=Math.floor(t/8);return(this.buffer[e]>>>7-t%8&1)===1},put:function(t,e){for(let r=0;r<e;r++)this.putBit((t>>>e-r-1&1)===1)},getLengthInBits:function(){return this.length},putBit:function(t){let e=Math.floor(this.length/8);this.buffer.length<=e&&this.buffer.push(0),t&&(this.buffer[e]|=128>>>this.length%8),this.length++}};Ze.exports=Xe});var rt=h((Sn,tt)=>{function V(t){if(!t||t<1)throw new Error("BitMatrix size must be defined and greater than 0");this.size=t,this.data=new Uint8Array(t*t),this.reservedBit=new Uint8Array(t*t)}V.prototype.set=function(t,e,r,n){let o=t*this.size+e;this.data[o]=r,n&&(this.reservedBit[o]=!0)};V.prototype.get=function(t,e){return this.data[t*this.size+e]};V.prototype.xor=function(t,e,r){this.data[t*this.size+e]^=r};V.prototype.isReserved=function(t,e){return this.reservedBit[t*this.size+e]};tt.exports=V});var nt=h(ie=>{var mr=R().getSymbolSize;ie.getRowColCoords=function(e){if(e===1)return[];let r=Math.floor(e/7)+2,n=mr(e),o=n===145?26:Math.ceil((n-13)/(2*r-2))*2,i=[n-7];for(let a=1;a<r-1;a++)i[a]=i[a-1]-o;return i.push(6),i.reverse()};ie.getPositions=function(e){let r=[],n=ie.getRowColCoords(e),o=n.length;for(let i=0;i<o;i++)for(let a=0;a<o;a++)i===0&&a===0||i===0&&a===o-1||i===o-1&&a===0||r.push([n[i],n[a]]);return r}});var at=h(it=>{var br=R().getSymbolSize,ot=7;it.getPositions=function(e){let r=br(e);return[[0,0],[r-ot,0],[0,r-ot]]}});var st=h(m=>{m.Patterns={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7};var U={N1:3,N2:3,N3:40,N4:10};m.isValid=function(e){return e!=null&&e!==""&&!isNaN(e)&&e>=0&&e<=7};m.from=function(e){return m.isValid(e)?parseInt(e,10):void 0};m.getPenaltyN1=function(e){let r=e.size,n=0,o=0,i=0,a=null,s=null;for(let l=0;l<r;l++){o=i=0,a=s=null;for(let c=0;c<r;c++){let d=e.get(l,c);d===a?o++:(o>=5&&(n+=U.N1+(o-5)),a=d,o=1),d=e.get(c,l),d===s?i++:(i>=5&&(n+=U.N1+(i-5)),s=d,i=1)}o>=5&&(n+=U.N1+(o-5)),i>=5&&(n+=U.N1+(i-5))}return n};m.getPenaltyN2=function(e){let r=e.size,n=0;for(let o=0;o<r-1;o++)for(let i=0;i<r-1;i++){let a=e.get(o,i)+e.get(o,i+1)+e.get(o+1,i)+e.get(o+1,i+1);(a===4||a===0)&&n++}return n*U.N2};m.getPenaltyN3=function(e){let r=e.size,n=0,o=0,i=0;for(let a=0;a<r;a++){o=i=0;for(let s=0;s<r;s++)o=o<<1&2047|e.get(a,s),s>=10&&(o===1488||o===93)&&n++,i=i<<1&2047|e.get(s,a),s>=10&&(i===1488||i===93)&&n++}return n*U.N3};m.getPenaltyN4=function(e){let r=0,n=e.data.length;for(let i=0;i<n;i++)r+=e.data[i];return Math.abs(Math.ceil(r*100/n/5)-10)*U.N4};function xr(t,e,r){switch(t){case m.Patterns.PATTERN000:return(e+r)%2===0;case m.Patterns.PATTERN001:return e%2===0;case m.Patterns.PATTERN010:return r%3===0;case m.Patterns.PATTERN011:return(e+r)%3===0;case m.Patterns.PATTERN100:return(Math.floor(e/2)+Math.floor(r/3))%2===0;case m.Patterns.PATTERN101:return e*r%2+e*r%3===0;case m.Patterns.PATTERN110:return(e*r%2+e*r%3)%2===0;case m.Patterns.PATTERN111:return(e*r%3+(e+r)%2)%2===0;default:throw new Error("bad maskPattern:"+t)}}m.applyMask=function(e,r){let n=r.size;for(let o=0;o<n;o++)for(let i=0;i<n;i++)r.isReserved(i,o)||r.xor(i,o,xr(e,i,o))};m.getBestMask=function(e,r){let n=Object.keys(m.Patterns).length,o=0,i=1/0;for(let a=0;a<n;a++){r(a),m.applyMask(a,e);let s=m.getPenaltyN1(e)+m.getPenaltyN2(e)+m.getPenaltyN3(e)+m.getPenaltyN4(e);m.applyMask(a,e),s<i&&(i=s,o=a)}return o}});var ve=h(we=>{var z=oe(),ae=[1,1,1,1,1,1,1,1,1,1,2,2,1,2,2,4,1,2,4,4,2,4,4,4,2,4,6,5,2,4,6,6,2,5,8,8,4,5,8,8,4,5,8,11,4,8,10,11,4,9,12,16,4,9,16,16,6,10,12,18,6,10,17,16,6,11,16,19,6,13,18,21,7,14,21,25,8,16,20,25,8,17,23,25,9,17,23,34,9,18,25,30,10,20,27,32,12,21,29,35,12,23,34,37,12,25,34,40,13,26,35,42,14,28,38,45,15,29,40,48,16,31,43,51,17,33,45,54,18,35,48,57,19,37,51,60,19,38,53,63,20,40,56,66,21,43,59,70,22,45,62,74,24,47,65,77,25,49,68,81],se=[7,10,13,17,10,16,22,28,15,26,36,44,20,36,52,64,26,48,72,88,36,64,96,112,40,72,108,130,48,88,132,156,60,110,160,192,72,130,192,224,80,150,224,264,96,176,260,308,104,198,288,352,120,216,320,384,132,240,360,432,144,280,408,480,168,308,448,532,180,338,504,588,196,364,546,650,224,416,600,700,224,442,644,750,252,476,690,816,270,504,750,900,300,560,810,960,312,588,870,1050,336,644,952,1110,360,700,1020,1200,390,728,1050,1260,420,784,1140,1350,450,812,1200,1440,480,868,1290,1530,510,924,1350,1620,540,980,1440,1710,570,1036,1530,1800,570,1064,1590,1890,600,1120,1680,1980,630,1204,1770,2100,660,1260,1860,2220,720,1316,1950,2310,750,1372,2040,2430];we.getBlocksCount=function(e,r){switch(r){case z.L:return ae[(e-1)*4+0];case z.M:return ae[(e-1)*4+1];case z.Q:return ae[(e-1)*4+2];case z.H:return ae[(e-1)*4+3];default:return}};we.getTotalCodewordsCount=function(e,r){switch(r){case z.L:return se[(e-1)*4+0];case z.M:return se[(e-1)*4+1];case z.Q:return se[(e-1)*4+2];case z.H:return se[(e-1)*4+3];default:return}}});var lt=h(ce=>{var W=new Uint8Array(512),le=new Uint8Array(256);(function(){let e=1;for(let r=0;r<255;r++)W[r]=e,le[e]=r,e<<=1,e&256&&(e^=285);for(let r=255;r<512;r++)W[r]=W[r-255]})();ce.log=function(e){if(e<1)throw new Error("log("+e+")");return le[e]};ce.exp=function(e){return W[e]};ce.mul=function(e,r){return e===0||r===0?0:W[le[e]+le[r]]}});var ct=h(Q=>{var ke=lt();Q.mul=function(e,r){let n=new Uint8Array(e.length+r.length-1);for(let o=0;o<e.length;o++)for(let i=0;i<r.length;i++)n[o+i]^=ke.mul(e[o],r[i]);return n};Q.mod=function(e,r){let n=new Uint8Array(e);for(;n.length-r.length>=0;){let o=n[0];for(let a=0;a<r.length;a++)n[a]^=ke.mul(r[a],o);let i=0;for(;i<n.length&&n[i]===0;)i++;n=n.slice(i)}return n};Q.generateECPolynomial=function(e){let r=new Uint8Array([1]);for(let n=0;n<e;n++)r=Q.mul(r,new Uint8Array([1,ke.exp(n)]));return r}});var ft=h(($n,pt)=>{var dt=ct();function Ee(t){this.genPoly=void 0,this.degree=t,this.degree&&this.initialize(this.degree)}Ee.prototype.initialize=function(e){this.degree=e,this.genPoly=dt.generateECPolynomial(this.degree)};Ee.prototype.encode=function(e){if(!this.genPoly)throw new Error("Encoder not initialized");let r=new Uint8Array(e.length+this.degree);r.set(e);let n=dt.mod(r,this.genPoly),o=this.degree-n.length;if(o>0){let i=new Uint8Array(this.degree);return i.set(n,o),i}return n};pt.exports=Ee});var Ce=h(gt=>{gt.isValid=function(e){return!isNaN(e)&&e>=1&&e<=40}});var Se=h(P=>{var ut="[0-9]+",yr="[A-Z $%*+\\-./:]+",X="(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";X=X.replace(/u/g,"\\u");var wr="(?:(?![A-Z0-9 $%*+\\-./:]|"+X+`)(?:.|[\r
-]))+`;P.KANJI=new RegExp(X,"g");P.BYTE_KANJI=new RegExp("[^A-Z0-9 $%*+\\-./:]+","g");P.BYTE=new RegExp(wr,"g");P.NUMERIC=new RegExp(ut,"g");P.ALPHANUMERIC=new RegExp(yr,"g");var vr=new RegExp("^"+X+"$"),kr=new RegExp("^"+ut+"$"),Er=new RegExp("^[A-Z0-9 $%*+\\-./:]+$");P.testKanji=function(e){return vr.test(e)};P.testNumeric=function(e){return kr.test(e)};P.testAlphanumeric=function(e){return Er.test(e)}});var L=h(x=>{var Cr=Ce(),Be=Se();x.NUMERIC={id:"Numeric",bit:1,ccBits:[10,12,14]};x.ALPHANUMERIC={id:"Alphanumeric",bit:2,ccBits:[9,11,13]};x.BYTE={id:"Byte",bit:4,ccBits:[8,16,16]};x.KANJI={id:"Kanji",bit:8,ccBits:[8,10,12]};x.MIXED={bit:-1};x.getCharCountIndicator=function(e,r){if(!e.ccBits)throw new Error("Invalid mode: "+e);if(!Cr.isValid(r))throw new Error("Invalid version: "+r);return r>=1&&r<10?e.ccBits[0]:r<27?e.ccBits[1]:e.ccBits[2]};x.getBestModeForData=function(e){return Be.testNumeric(e)?x.NUMERIC:Be.testAlphanumeric(e)?x.ALPHANUMERIC:Be.testKanji(e)?x.KANJI:x.BYTE};x.toString=function(e){if(e&&e.id)return e.id;throw new Error("Invalid mode")};x.isValid=function(e){return e&&e.bit&&e.ccBits};function Sr(t){if(typeof t!="string")throw new Error("Param is not a string");switch(t.toLowerCase()){case"numeric":return x.NUMERIC;case"alphanumeric":return x.ALPHANUMERIC;case"kanji":return x.KANJI;case"byte":return x.BYTE;default:throw new Error("Unknown mode: "+t)}}x.from=function(e,r){if(x.isValid(e))return e;try{return Sr(e)}catch{return r}}});var yt=h(D=>{var de=R(),Br=ve(),ht=oe(),M=L(),Te=Ce(),bt=7973,mt=de.getBCHDigit(bt);function Tr(t,e,r){for(let n=1;n<=40;n++)if(e<=D.getCapacity(n,r,t))return n}function xt(t,e){return M.getCharCountIndicator(t,e)+4}function Ir(t,e){let r=0;return t.forEach(function(n){let o=xt(n.mode,e);r+=o+n.getBitsLength()}),r}function Ar(t,e){for(let r=1;r<=40;r++)if(Ir(t,r)<=D.getCapacity(r,e,M.MIXED))return r}D.from=function(e,r){return Te.isValid(e)?parseInt(e,10):r};D.getCapacity=function(e,r,n){if(!Te.isValid(e))throw new Error("Invalid QR Code version");typeof n>"u"&&(n=M.BYTE);let o=de.getSymbolTotalCodewords(e),i=Br.getTotalCodewordsCount(e,r),a=(o-i)*8;if(n===M.MIXED)return a;let s=a-xt(n,e);switch(n){case M.NUMERIC:return Math.floor(s/10*3);case M.ALPHANUMERIC:return Math.floor(s/11*2);case M.KANJI:return Math.floor(s/13);case M.BYTE:default:return Math.floor(s/8)}};D.getBestVersionForData=function(e,r){let n,o=ht.from(r,ht.M);if(Array.isArray(e)){if(e.length>1)return Ar(e,o);if(e.length===0)return 1;n=e[0]}else n=e;return Tr(n.mode,n.getLength(),o)};D.getEncodedBits=function(e){if(!Te.isValid(e)||e<7)throw new Error("Invalid QR Code version");let r=e<<12;for(;de.getBCHDigit(r)-mt>=0;)r^=bt<<de.getBCHDigit(r)-mt;return e<<12|r}});var Et=h(kt=>{var Ie=R(),vt=1335,Nr=21522,wt=Ie.getBCHDigit(vt);kt.getEncodedBits=function(e,r){let n=e.bit<<3|r,o=n<<10;for(;Ie.getBCHDigit(o)-wt>=0;)o^=vt<<Ie.getBCHDigit(o)-wt;return(n<<10|o)^Nr}});var St=h((Un,Ct)=>{var Pr=L();function O(t){this.mode=Pr.NUMERIC,this.data=t.toString()}O.getBitsLength=function(e){return 10*Math.floor(e/3)+(e%3?e%3*3+1:0)};O.prototype.getLength=function(){return this.data.length};O.prototype.getBitsLength=function(){return O.getBitsLength(this.data.length)};O.prototype.write=function(e){let r,n,o;for(r=0;r+3<=this.data.length;r+=3)n=this.data.substr(r,3),o=parseInt(n,10),e.put(o,10);let i=this.data.length-r;i>0&&(n=this.data.substr(r),o=parseInt(n,10),e.put(o,i*3+1))};Ct.exports=O});var Tt=h((Dn,Bt)=>{var $r=L(),Ae=["0","1","2","3","4","5","6","7","8","9","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"," ","$","%","*","+","-",".","/",":"];function F(t){this.mode=$r.ALPHANUMERIC,this.data=t}F.getBitsLength=function(e){return 11*Math.floor(e/2)+6*(e%2)};F.prototype.getLength=function(){return this.data.length};F.prototype.getBitsLength=function(){return F.getBitsLength(this.data.length)};F.prototype.write=function(e){let r;for(r=0;r+2<=this.data.length;r+=2){let n=Ae.indexOf(this.data[r])*45;n+=Ae.indexOf(this.data[r+1]),e.put(n,11)}this.data.length%2&&e.put(Ae.indexOf(this.data[r]),6)};Bt.exports=F});var At=h((qn,It)=>{var Rr=L();function H(t){this.mode=Rr.BYTE,typeof t=="string"?this.data=new TextEncoder().encode(t):this.data=new Uint8Array(t)}H.getBitsLength=function(e){return e*8};H.prototype.getLength=function(){return this.data.length};H.prototype.getBitsLength=function(){return H.getBitsLength(this.data.length)};H.prototype.write=function(t){for(let e=0,r=this.data.length;e<r;e++)t.put(this.data[e],8)};It.exports=H});var Pt=h((jn,Nt)=>{var zr=L(),Lr=R();function K(t){this.mode=zr.KANJI,this.data=t}K.getBitsLength=function(e){return e*13};K.prototype.getLength=function(){return this.data.length};K.prototype.getBitsLength=function(){return K.getBitsLength(this.data.length)};K.prototype.write=function(t){let e;for(e=0;e<this.data.length;e++){let r=Lr.toSJIS(this.data[e]);if(r>=33088&&r<=40956)r-=33088;else if(r>=57408&&r<=60351)r-=49472;else throw new Error("Invalid SJIS character: "+this.data[e]+`
-Make sure your charset is UTF-8`);r=(r>>>8&255)*192+(r&255),t.put(r,13)}};Nt.exports=K});var $t=h((On,Ne)=>{"use strict";var Z={single_source_shortest_paths:function(t,e,r){var n={},o={};o[e]=0;var i=Z.PriorityQueue.make();i.push(e,0);for(var a,s,l,c,d,g,f,v,y;!i.empty();){a=i.pop(),s=a.value,c=a.cost,d=t[s]||{};for(l in d)d.hasOwnProperty(l)&&(g=d[l],f=c+g,v=o[l],y=typeof o[l]>"u",(y||v>f)&&(o[l]=f,i.push(l,f),n[l]=s))}if(typeof r<"u"&&typeof o[r]>"u"){var k=["Could not find a path from ",e," to ",r,"."].join("");throw new Error(k)}return n},extract_shortest_path_from_predecessor_list:function(t,e){for(var r=[],n=e,o;n;)r.push(n),o=t[n],n=t[n];return r.reverse(),r},find_path:function(t,e,r){var n=Z.single_source_shortest_paths(t,e,r);return Z.extract_shortest_path_from_predecessor_list(n,r)},PriorityQueue:{make:function(t){var e=Z.PriorityQueue,r={},n;t=t||{};for(n in e)e.hasOwnProperty(n)&&(r[n]=e[n]);return r.queue=[],r.sorter=t.sorter||e.default_sorter,r},default_sorter:function(t,e){return t.cost-e.cost},push:function(t,e){var r={value:t,cost:e};this.queue.push(r),this.queue.sort(this.sorter)},pop:function(){return this.queue.shift()},empty:function(){return this.queue.length===0}}};typeof Ne<"u"&&(Ne.exports=Z)});var qt=h(G=>{var u=L(),Lt=St(),Mt=Tt(),_t=At(),Ut=Pt(),ee=Se(),pe=R(),Mr=$t();function Rt(t){return unescape(encodeURIComponent(t)).length}function te(t,e,r){let n=[],o;for(;(o=t.exec(r))!==null;)n.push({data:o[0],index:o.index,mode:e,length:o[0].length});return n}function Dt(t){let e=te(ee.NUMERIC,u.NUMERIC,t),r=te(ee.ALPHANUMERIC,u.ALPHANUMERIC,t),n,o;return pe.isKanjiModeEnabled()?(n=te(ee.BYTE,u.BYTE,t),o=te(ee.KANJI,u.KANJI,t)):(n=te(ee.BYTE_KANJI,u.BYTE,t),o=[]),e.concat(r,n,o).sort(function(a,s){return a.index-s.index}).map(function(a){return{data:a.data,mode:a.mode,length:a.length}})}function Pe(t,e){switch(e){case u.NUMERIC:return Lt.getBitsLength(t);case u.ALPHANUMERIC:return Mt.getBitsLength(t);case u.KANJI:return Ut.getBitsLength(t);case u.BYTE:return _t.getBitsLength(t)}}function _r(t){return t.reduce(function(e,r){let n=e.length-1>=0?e[e.length-1]:null;return n&&n.mode===r.mode?(e[e.length-1].data+=r.data,e):(e.push(r),e)},[])}function Ur(t){let e=[];for(let r=0;r<t.length;r++){let n=t[r];switch(n.mode){case u.NUMERIC:e.push([n,{data:n.data,mode:u.ALPHANUMERIC,length:n.length},{data:n.data,mode:u.BYTE,length:n.length}]);break;case u.ALPHANUMERIC:e.push([n,{data:n.data,mode:u.BYTE,length:n.length}]);break;case u.KANJI:e.push([n,{data:n.data,mode:u.BYTE,length:Rt(n.data)}]);break;case u.BYTE:e.push([{data:n.data,mode:u.BYTE,length:Rt(n.data)}])}}return e}function Dr(t,e){let r={},n={start:{}},o=["start"];for(let i=0;i<t.length;i++){let a=t[i],s=[];for(let l=0;l<a.length;l++){let c=a[l],d=""+i+l;s.push(d),r[d]={node:c,lastCount:0},n[d]={};for(let g=0;g<o.length;g++){let f=o[g];r[f]&&r[f].node.mode===c.mode?(n[f][d]=Pe(r[f].lastCount+c.length,c.mode)-Pe(r[f].lastCount,c.mode),r[f].lastCount+=c.length):(r[f]&&(r[f].lastCount=c.length),n[f][d]=Pe(c.length,c.mode)+4+u.getCharCountIndicator(c.mode,e))}}o=s}for(let i=0;i<o.length;i++)n[o[i]].end=0;return{map:n,table:r}}function zt(t,e){let r,n=u.getBestModeForData(t);if(r=u.from(e,n),r!==u.BYTE&&r.bit<n.bit)throw new Error('"'+t+'" cannot be encoded with mode '+u.toString(r)+`.
- Suggested mode is: `+u.toString(n));switch(r===u.KANJI&&!pe.isKanjiModeEnabled()&&(r=u.BYTE),r){case u.NUMERIC:return new Lt(t);case u.ALPHANUMERIC:return new Mt(t);case u.KANJI:return new Ut(t);case u.BYTE:return new _t(t)}}G.fromArray=function(e){return e.reduce(function(r,n){return typeof n=="string"?r.push(zt(n,null)):n.data&&r.push(zt(n.data,n.mode)),r},[])};G.fromString=function(e,r){let n=Dt(e,pe.isKanjiModeEnabled()),o=Ur(n),i=Dr(o,r),a=Mr.find_path(i.map,"start","end"),s=[];for(let l=1;l<a.length-1;l++)s.push(i.table[a[l]].node);return G.fromArray(_r(s))};G.rawSplit=function(e){return G.fromArray(Dt(e,pe.isKanjiModeEnabled()))}});var Ot=h(jt=>{var ge=R(),$e=oe(),qr=et(),jr=rt(),Or=nt(),Fr=at(),Le=st(),Me=ve(),Hr=ft(),fe=yt(),Kr=Et(),Gr=L(),Re=qt();function Jr(t,e){let r=t.size,n=Fr.getPositions(e);for(let o=0;o<n.length;o++){let i=n[o][0],a=n[o][1];for(let s=-1;s<=7;s++)if(!(i+s<=-1||r<=i+s))for(let l=-1;l<=7;l++)a+l<=-1||r<=a+l||(s>=0&&s<=6&&(l===0||l===6)||l>=0&&l<=6&&(s===0||s===6)||s>=2&&s<=4&&l>=2&&l<=4?t.set(i+s,a+l,!0,!0):t.set(i+s,a+l,!1,!0))}}function Yr(t){let e=t.size;for(let r=8;r<e-8;r++){let n=r%2===0;t.set(r,6,n,!0),t.set(6,r,n,!0)}}function Vr(t,e){let r=Or.getPositions(e);for(let n=0;n<r.length;n++){let o=r[n][0],i=r[n][1];for(let a=-2;a<=2;a++)for(let s=-2;s<=2;s++)a===-2||a===2||s===-2||s===2||a===0&&s===0?t.set(o+a,i+s,!0,!0):t.set(o+a,i+s,!1,!0)}}function Wr(t,e){let r=t.size,n=fe.getEncodedBits(e),o,i,a;for(let s=0;s<18;s++)o=Math.floor(s/3),i=s%3+r-8-3,a=(n>>s&1)===1,t.set(o,i,a,!0),t.set(i,o,a,!0)}function ze(t,e,r){let n=t.size,o=Kr.getEncodedBits(e,r),i,a;for(i=0;i<15;i++)a=(o>>i&1)===1,i<6?t.set(i,8,a,!0):i<8?t.set(i+1,8,a,!0):t.set(n-15+i,8,a,!0),i<8?t.set(8,n-i-1,a,!0):i<9?t.set(8,15-i-1+1,a,!0):t.set(8,15-i-1,a,!0);t.set(n-8,8,1,!0)}function Qr(t,e){let r=t.size,n=-1,o=r-1,i=7,a=0;for(let s=r-1;s>0;s-=2)for(s===6&&s--;;){for(let l=0;l<2;l++)if(!t.isReserved(o,s-l)){let c=!1;a<e.length&&(c=(e[a]>>>i&1)===1),t.set(o,s-l,c),i--,i===-1&&(a++,i=7)}if(o+=n,o<0||r<=o){o-=n,n=-n;break}}}function Xr(t,e,r){let n=new qr;r.forEach(function(l){n.put(l.mode.bit,4),n.put(l.getLength(),Gr.getCharCountIndicator(l.mode,t)),l.write(n)});let o=ge.getSymbolTotalCodewords(t),i=Me.getTotalCodewordsCount(t,e),a=(o-i)*8;for(n.getLengthInBits()+4<=a&&n.put(0,4);n.getLengthInBits()%8!==0;)n.putBit(0);let s=(a-n.getLengthInBits())/8;for(let l=0;l<s;l++)n.put(l%2?17:236,8);return Zr(n,t,e)}function Zr(t,e,r){let n=ge.getSymbolTotalCodewords(e),o=Me.getTotalCodewordsCount(e,r),i=n-o,a=Me.getBlocksCount(e,r),s=n%a,l=a-s,c=Math.floor(n/a),d=Math.floor(i/a),g=d+1,f=c-d,v=new Hr(f),y=0,k=new Array(a),E=new Array(a),j=0,xe=new Uint8Array(t.buffer);for(let w=0;w<a;w++){let B=w<l?d:g;k[w]=xe.slice(y,y+B),E[w]=v.encode(k[w]),y+=B,j=Math.max(j,B)}let N=new Uint8Array(n),ne=0,C,S;for(C=0;C<j;C++)for(S=0;S<a;S++)C<k[S].length&&(N[ne++]=k[S][C]);for(C=0;C<f;C++)for(S=0;S<a;S++)N[ne++]=E[S][C];return N}function en(t,e,r,n){let o;if(Array.isArray(t))o=Re.fromArray(t);else if(typeof t=="string"){let c=e;if(!c){let d=Re.rawSplit(t);c=fe.getBestVersionForData(d,r)}o=Re.fromString(t,c||40)}else throw new Error("Invalid data");let i=fe.getBestVersionForData(o,r);if(!i)throw new Error("The amount of data is too big to be stored in a QR Code");if(!e)e=i;else if(e<i)throw new Error(`
-The chosen QR Code version cannot contain this amount of data.
-Minimum version required to store current data is: `+i+`.
-`);let a=Xr(e,r,o),s=ge.getSymbolSize(e),l=new jr(s);return Jr(l,e),Yr(l),Vr(l,e),ze(l,r,0),e>=7&&Wr(l,e),Qr(l,a),isNaN(n)&&(n=Le.getBestMask(l,ze.bind(null,l,r))),Le.applyMask(n,l),ze(l,r,n),{modules:l,version:e,errorCorrectionLevel:r,maskPattern:n,segments:o}}jt.create=function(e,r){if(typeof e>"u"||e==="")throw new Error("No input text");let n=$e.M,o,i;return typeof r<"u"&&(n=$e.from(r.errorCorrectionLevel,$e.M),o=fe.from(r.version),i=Le.from(r.maskPattern),r.toSJISFunc&&ge.setToSJISFunction(r.toSJISFunc)),en(e,o,n,i)}});var _e=h(q=>{function Ft(t){if(typeof t=="number"&&(t=t.toString()),typeof t!="string")throw new Error("Color should be defined as hex string");let e=t.slice().replace("#","").split("");if(e.length<3||e.length===5||e.length>8)throw new Error("Invalid hex color: "+t);(e.length===3||e.length===4)&&(e=Array.prototype.concat.apply([],e.map(function(n){return[n,n]}))),e.length===6&&e.push("F","F");let r=parseInt(e.join(""),16);return{r:r>>24&255,g:r>>16&255,b:r>>8&255,a:r&255,hex:"#"+e.slice(0,6).join("")}}q.getOptions=function(e){e||(e={}),e.color||(e.color={});let r=typeof e.margin>"u"||e.margin===null||e.margin<0?4:e.margin,n=e.width&&e.width>=21?e.width:void 0,o=e.scale||4;return{width:n,scale:n?4:o,margin:r,color:{dark:Ft(e.color.dark||"#000000ff"),light:Ft(e.color.light||"#ffffffff")},type:e.type,rendererOpts:e.rendererOpts||{}}};q.getScale=function(e,r){return r.width&&r.width>=e+r.margin*2?r.width/(e+r.margin*2):r.scale};q.getImageWidth=function(e,r){let n=q.getScale(e,r);return Math.floor((e+r.margin*2)*n)};q.qrToImageData=function(e,r,n){let o=r.modules.size,i=r.modules.data,a=q.getScale(o,n),s=Math.floor((o+n.margin*2)*a),l=n.margin*a,c=[n.color.light,n.color.dark];for(let d=0;d<s;d++)for(let g=0;g<s;g++){let f=(d*s+g)*4,v=n.color.light;if(d>=l&&g>=l&&d<s-l&&g<s-l){let y=Math.floor((d-l)/a),k=Math.floor((g-l)/a);v=c[i[y*o+k]?1:0]}e[f++]=v.r,e[f++]=v.g,e[f++]=v.b,e[f]=v.a}}});var Ht=h(ue=>{var Ue=_e();function tn(t,e,r){t.clearRect(0,0,e.width,e.height),e.style||(e.style={}),e.height=r,e.width=r,e.style.height=r+"px",e.style.width=r+"px"}function rn(){try{return document.createElement("canvas")}catch{throw new Error("You need to specify a canvas element")}}ue.render=function(e,r,n){let o=n,i=r;typeof o>"u"&&(!r||!r.getContext)&&(o=r,r=void 0),r||(i=rn()),o=Ue.getOptions(o);let a=Ue.getImageWidth(e.modules.size,o),s=i.getContext("2d"),l=s.createImageData(a,a);return Ue.qrToImageData(l.data,e,o),tn(s,i,a),s.putImageData(l,0,0),i};ue.renderToDataURL=function(e,r,n){let o=n;typeof o>"u"&&(!r||!r.getContext)&&(o=r,r=void 0),o||(o={});let i=ue.render(e,r,o),a=o.type||"image/png",s=o.rendererOpts||{};return i.toDataURL(a,s.quality)}});var Jt=h(Gt=>{var nn=_e();function Kt(t,e){let r=t.a/255,n=e+'="'+t.hex+'"';return r<1?n+" "+e+'-opacity="'+r.toFixed(2).slice(1)+'"':n}function De(t,e,r){let n=t+e;return typeof r<"u"&&(n+=" "+r),n}function on(t,e,r){let n="",o=0,i=!1,a=0;for(let s=0;s<t.length;s++){let l=Math.floor(s%e),c=Math.floor(s/e);!l&&!i&&(i=!0),t[s]?(a++,s>0&&l>0&&t[s-1]||(n+=i?De("M",l+r,.5+c+r):De("m",o,0),o=0,i=!1),l+1<e&&t[s+1]||(n+=De("h",a),a=0)):o++}return n}Gt.render=function(e,r,n){let o=nn.getOptions(r),i=e.modules.size,a=e.modules.data,s=i+o.margin*2,l=o.color.light.a?"<path "+Kt(o.color.light,"fill")+' d="M0 0h'+s+"v"+s+'H0z"/>':"",c="<path "+Kt(o.color.dark,"stroke")+' d="'+on(a,i,o.margin)+'"/>',d='viewBox="0 0 '+s+" "+s+'"',f='<svg xmlns="http://www.w3.org/2000/svg" '+(o.width?'width="'+o.width+'" height="'+o.width+'" ':"")+d+' shape-rendering="crispEdges">'+l+c+`</svg>
-`;return typeof n=="function"&&n(null,f),f}});var Vt=h(re=>{var an=Qe(),qe=Ot(),Yt=Ht(),sn=Jt();function je(t,e,r,n,o){let i=[].slice.call(arguments,1),a=i.length,s=typeof i[a-1]=="function";if(!s&&!an())throw new Error("Callback required as last argument");if(s){if(a<2)throw new Error("Too few arguments provided");a===2?(o=r,r=e,e=n=void 0):a===3&&(e.getContext&&typeof o>"u"?(o=n,n=void 0):(o=n,n=r,r=e,e=void 0))}else{if(a<1)throw new Error("Too few arguments provided");return a===1?(r=e,e=n=void 0):a===2&&!e.getContext&&(n=r,r=e,e=void 0),new Promise(function(l,c){try{let d=qe.create(r,n);l(t(d,e,n))}catch(d){c(d)}})}try{let l=qe.create(r,n);o(null,t(l,e,n))}catch(l){o(l)}}re.create=qe.create;re.toCanvas=je.bind(null,Yt.render);re.toDataURL=je.bind(null,Yt.renderToDataURL);re.toString=je.bind(null,function(t,e,r){return sn.render(t,r)})});var or=gr(Vt(),1);var b={brand:"\u0645\u0646\u0651\u064A \u0644\u064A\u0643",brandEn:"minnilek",tagline:"\u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643\u060C \u0645\u062D\u0645\u064A\u0629 \u0628\u0628\u0627\u0633\u0648\u0631\u062F",ownerWhatsApp:"201113644612",ownerPhoneLabel:"0100 000 0000"},he=[{id:"basic",name:"\u0627\u0644\u0628\u0627\u0642\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629",price:200,tag:"\u0644\u0644\u0628\u062F\u0627\u064A\u0629",items:["\u0642\u0627\u0644\u0628 \u062C\u0627\u0647\u0632 \u0645\u0646 \u0627\u062E\u062A\u064A\u0627\u0631\u0643","\u0638\u0631\u0641 \u062A\u0641\u0627\u0639\u0644\u064A + \u0631\u0633\u0627\u0644\u0629","\u0623\u0644\u0628\u0648\u0645 \u062D\u062A\u0649 5 \u0635\u0648\u0631","\u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A \u0644\u0627\u064A\u0641","\u0644\u064A\u0646\u0643 \u062E\u0627\u0635 \u0645\u062D\u0645\u064A \u0628\u0628\u0627\u0633\u0648\u0631\u062F"]},{id:"plus",name:"\u0627\u0644\u0628\u0627\u0642\u0629 \u0627\u0644\u0645\u0645\u064A\u0632\u0629",price:350,tag:"\u0627\u0644\u0623\u0643\u062B\u0631 \u0637\u0644\u0628\u064B\u0627",featured:!0,items:["\u0643\u0644 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629","\u0643\u0627\u0631\u062A \u062E\u062F\u0634 \u0644\u0644\u0645\u0641\u0627\u062C\u0623\u0629","\u0643\u0631\u0648\u062A \u0648\u0639\u0648\u062F \u0645\u0643\u062A\u0648\u0628\u0629 \u0628\u0627\u0633\u0645\u0643","\u0623\u063A\u0646\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u063A\u0644","\u0643\u0648\u062F QR + \u0632\u0631\u0627\u0631 \u0645\u0634\u0627\u0631\u0643\u0629 \u0648\u0627\u062A\u0633\u0627\u0628","\u062D\u062A\u0649 10 \u0635\u0648\u0631"]},{id:"full",name:"\u0627\u0644\u0628\u0627\u0642\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629",price:499,tag:"\u0645\u062E\u0635\u0648\u0635",items:["\u0643\u0644 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u0645\u0645\u064A\u0632\u0629","\u062A\u062E\u0635\u064A\u0635 \u0643\u0627\u0645\u0644 \u0644\u0644\u0623\u0644\u0648\u0627\u0646 \u0648\u0627\u0644\u0643\u0644\u0627\u0645","\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0645\u0641\u062A\u0648\u062D\u0629 \u0644\u062D\u062F \u0645\u0627 \u062A\u0639\u062C\u0628\u0643","\u062A\u0633\u0644\u064A\u0645 \u0633\u0631\u064A\u0639 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645","\u062F\u0639\u0645 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 \u0644\u062D\u062F \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629"]}],$=[{key:"love",name:"\u062D\u0628 \u0648\u0631\u0648\u0645\u0627\u0646\u0633\u064A\u0629",emoji:"\u2764\uFE0F",mood:"\u062F\u0641\u0621 \u0648\u0642\u0644\u0648\u0628",desc:"\u0623\u062D\u0645\u0631 \u062F\u0627\u0641\u0626 \u0648\u0642\u0644\u0648\u0628 \u0648\u0631\u0633\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0642\u0644\u0628\u060C \u0644\u0644\u0639\u064A\u062F \u0648\u0627\u0644\u0630\u0643\u0631\u0649 \u0648\u0623\u064A \u064A\u0648\u0645 \u0639\u0627\u064A\u0632 \u062A\u0642\u0648\u0644 \u0641\u064A\u0647 \u0628\u062D\u0628\u0643.",vars:{bg:"#1b0810",bg2:"#3d0f22",card:"#2a0c18",ink:"#fff3f6",muted:"#e6b9c7",accent:"#ff5c8a",accent2:"#ffd1dc",gold:"#f0c26b",env:"#8f1d3d",flap:"#6d142e"},display:"Lalezar",body:"Cairo",seal:"\u2764",surprise:"\u0642\u0644\u0628\u064A \u0628\u064A\u062A\u0643\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0639\u0627\u0643 \u0623\u062D\u0644\u0649 \u0645\u0646 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647 \u2764\uFE0F",promises:["\u0623\u0648\u0639\u062F\u0643 \u0623\u0643\u0648\u0646 \u0633\u0646\u062F\u0643 \u0641\u064A \u0643\u0644 \u062D\u0627\u062C\u0629","\u0623\u0648\u0639\u062F\u0643 \u0623\u0636\u062D\u0651\u0643\u0643 \u062D\u062A\u0649 \u0641\u064A \u0623\u0635\u0639\u0628 \u064A\u0648\u0645","\u0623\u0648\u0639\u062F\u0643 \u0623\u062D\u0627\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0628\u064A\u0646\u0627"],sample:{from:"\u0645\u062D\u0645\u0648\u062F",to:"\u0646\u0648\u0631",start:"2021-02-14",message:"\u064A\u0627 \u0646\u0648\u0631\u060C \u0645\u0646 \u0623\u0648\u0644 \u064A\u0648\u0645 \u0634\u0641\u062A\u0643 \u0641\u064A\u0647 \u0648\u0623\u0646\u0627 \u062D\u0627\u0633\u0633 \u0625\u0646 \u0627\u0644\u062F\u0646\u064A\u0627 \u0628\u0642\u062A \u0623\u062D\u0644\u0649. \u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A\u0650 \u0623\u0642\u0631\u0628 \u0648\u0623\u062D\u0646\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0628\u0634\u0643\u0631 \u0631\u0628\u0646\u0627 \u0625\u0646\u0643 \u0641\u064A \u062D\u064A\u0627\u062A\u064A.",song:{type:"youtube",value:"EgmXTmj62ic"},art:[["\u{1F339}","#ff8fb1"],["\u{1F319}","#ff5c8a"],["\u2709","#f0c26b"]]}},{key:"birthday",name:"\u0639\u064A\u062F \u0645\u064A\u0644\u0627\u062F",emoji:"\u{1F382}",mood:"\u0628\u0647\u062C\u0629 \u0648\u0623\u0644\u0648\u0627\u0646",desc:"\u0623\u0644\u0648\u0627\u0646 \u0645\u0628\u0647\u062C\u0629 \u0648\u0628\u0627\u0644\u0648\u0646\u0627\u062A \u0648\u0643\u0648\u0646\u0641\u064A\u062A\u064A\u060C \u0644\u064A\u0646\u0643 \u064A\u062A\u0628\u0639\u062A \u0644\u0635\u0627\u062D\u0628 \u0627\u0644\u0639\u064A\u062F \u0648\u062A\u0641\u0636\u0644 \u0636\u062D\u0643\u062A\u0647 \u0639\u0644\u064A\u0647.",vars:{bg:"#0e1030",bg2:"#1c2260",card:"#161a44",ink:"#f4f6ff",muted:"#b9c2f2",accent:"#ffd166",accent2:"#7be0ff",gold:"#ffd166",env:"#3b46a8",flap:"#2a3384"},display:"Lalezar",body:"Cairo",seal:"\u{1F382}",surprise:"\u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0623\u0633\u0639\u062F \u0648\u0627\u062D\u062F \u0641\u064A \u0627\u0644\u062F\u0646\u064A\u0627\u060C \u0648\u0627\u0644\u0639\u0642\u0628\u0627\u0644 \u0639\u0646\u062F \u0645\u064A\u0629 \u0633\u0646\u0629 \u{1F389}",promises:["\u0623\u0648\u0639\u062F\u0643 \u0646\u0639\u0645\u0644 \u064A\u0648\u0645 \u0645\u064A\u0644\u0627\u062F \u0645\u0627 \u064A\u062A\u0646\u0633\u064A\u0634","\u0623\u0648\u0639\u062F\u0643 \u0623\u0641\u0636\u0644 \u0635\u0627\u062D\u0628\u0643 \u0641\u064A \u0643\u0644 \u0633\u0646\u0629 \u062C\u0627\u064A\u0629","\u0623\u0648\u0639\u062F\u0643 \u0623\u062D\u0642\u0642 \u0645\u0639\u0627\u0643 \u062D\u0627\u062C\u0629 \u0645\u0646 \u0623\u062D\u0644\u0627\u0645\u0643"],sample:{from:"\u0623\u0635\u062D\u0627\u0628\u0643",to:"\u0643\u0631\u064A\u0645",start:"2020-03-21",message:"\u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0637\u064A\u0628 \u064A\u0627 \u0643\u0631\u064A\u0645. \u0639\u0634\u0631\u0629 \u0627\u0644\u0633\u0646\u064A\u0646 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u0648\u0627 \u0643\u0627\u0646\u062A \u0623\u062D\u0644\u0649 \u0628\u0633\u0628\u0628\u0643\u060C \u0648\u0639\u0642\u0628\u0627\u0644 \u0645\u0627 \u0646\u0639\u062F\u0651 \u0633\u0648\u0627 \u0643\u062A\u064A\u0631 \u0623\u0648\u064A.",song:{type:"none",value:""},art:[["\u{1F388}","#ffd166"],["\u{1F381}","#7be0ff"],["\u{1F389}","#ff9f68"]]}},{key:"mom",name:"\u0639\u064A\u062F \u0627\u0644\u0623\u0645",emoji:"\u{1F337}",mood:"\u062D\u0646\u064A\u0646 \u0648\u0648\u0631\u062F",desc:"\u0648\u0631\u062F \u0648\u0643\u0644\u0627\u0645 \u062D\u0646\u064A\u0646 \u0648\u0623\u0644\u0648\u0627\u0646 \u0647\u0627\u062F\u064A\u0629\u060C \u0647\u062F\u064A\u0629 \u062A\u0642\u0648\u0644 \u0644\u0645\u0627\u0645\u062A\u0643 \u0627\u0644\u0644\u064A \u0645\u0634 \u0639\u0627\u0631\u0641 \u062A\u0642\u0648\u0644\u0647 \u0641\u064A \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646.",vars:{bg:"#2a1520",bg2:"#4a2434",card:"#331a26",ink:"#fff5ef",muted:"#e8c8bd",accent:"#f28ca0",accent2:"#ffd9c9",gold:"#e9b872",env:"#a84f63",flap:"#8a3d50"},display:"Amiri",body:"Cairo",seal:"\u{1F337}",surprise:"\u0623\u0646\u062A\u0650 \u0623\u062D\u0644\u0649 \u062D\u0627\u062C\u0629 \u062D\u0635\u0644\u062A\u0644\u064A\u060C \u0648\u0623\u0646\u0627 \u0627\u0644\u0644\u064A \u0645\u062D\u062A\u0627\u062C \u0623\u062F\u0639\u064A \u0644\u0643 \u0645\u0634 \u0623\u0646\u062A\u0650 \u{1F337}",promises:["\u0623\u0648\u0639\u062F\u0643 \u0623\u0632\u0648\u0631\u0643 \u0643\u0644 \u0623\u0633\u0628\u0648\u0639","\u0623\u0648\u0639\u062F\u0643 \u0623\u0647\u062A\u0645 \u0628\u0635\u062D\u062A\u0643 \u0632\u064A \u0645\u0627 \u0647\u062A\u0645\u064A\u062A\u064A \u0628\u064A\u0627","\u0623\u0648\u0639\u062F\u0643 \u0623\u0628\u0642\u0649 \u0627\u0644\u0627\u0628\u0646 \u0627\u0644\u0644\u064A \u062A\u062A\u0645\u0646\u064A\u0647"],sample:{from:"\u0627\u0628\u0646\u0643 \u0647\u0634\u0627\u0645",to:"\u0623\u0645\u064A",start:"2004-07-13",message:"\u064A\u0627 \u0633\u062A \u0627\u0644\u0643\u0644\u060C \u0643\u0644 \u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629 \u0641\u064A\u0627 \u0647\u064A \u0645\u0646\u0643. \u062A\u0639\u0628\u062A\u064A \u0643\u062A\u064A\u0631 \u0648\u0633\u0643\u062A\u0651\u064A \u0623\u0643\u062A\u0631\u060C \u0648\u0623\u0646\u0627 \u0634\u0627\u064A\u0644 \u0644\u0643 \u0641\u064A \u0642\u0644\u0628\u064A \u062F\u0639\u0648\u0629 \u0641\u064A \u0643\u0644 \u0635\u0644\u0627\u0629.",song:{type:"none",value:""},art:[["\u{1F337}","#f28ca0"],["\u2615","#ffd9c9"],["\u{1F54A}\uFE0F","#e9b872"]]}},{key:"ramadan",name:"\u0631\u0645\u0636\u0627\u0646 \u0648\u0627\u0644\u0639\u064A\u062F",emoji:"\u{1F319}",mood:"\u0646\u0648\u0631 \u0648\u0647\u062F\u0648\u0621",desc:"\u0623\u062E\u0636\u0631 \u063A\u0627\u0645\u0642 \u0648\u0630\u0647\u0628\u064A \u0648\u0641\u0648\u0627\u0646\u064A\u0633\u060C \u0647\u062F\u064A\u0629 \u0631\u0645\u0636\u0627\u0646 \u0623\u0648 \u0627\u0644\u0639\u064A\u062F \u0628\u0623\u062C\u0648\u0627\u0621 \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0643\u0631\u064A\u0645.",vars:{bg:"#07130f",bg2:"#0f2a21",card:"#0c1f19",ink:"#f2fbf6",muted:"#a9c9b9",accent:"#e9c46a",accent2:"#8fd6b4",gold:"#e9c46a",env:"#12463a",flap:"#0d3329"},display:"Amiri",body:"Cairo",seal:"\u{1F319}",surprise:"\u0643\u0644 \u0639\u0627\u0645 \u0648\u0623\u0646\u062A \u0628\u062E\u064A\u0631\u060C \u0648\u0631\u0645\u0636\u0627\u0646\u0643 \u0646\u0648\u0631 \u0648\u0633\u0639\u0627\u062F\u0629 \u064A\u0627 \u063A\u0627\u0644\u064A \u{1F319}",promises:["\u0623\u0648\u0639\u062F\u0643 \u0646\u0641\u0637\u0631 \u0633\u0648\u0627 \u0643\u062A\u064A\u0631","\u0623\u0648\u0639\u062F\u0643 \u0623\u0643\u0648\u0646 \u0645\u0639\u0627\u0643 \u0641\u064A \u0627\u0644\u0639\u064A\u062F \u0645\u0646 \u0627\u0644\u0635\u0628\u062D","\u0623\u0648\u0639\u062F\u0643 \u0646\u062F\u0639\u064A \u0644\u0628\u0639\u0636 \u0643\u0644 \u064A\u0648\u0645"],sample:{from:"\u0623\u062E\u0648\u0643 \u0623\u062D\u0645\u062F",to:"\u064A\u0648\u0633\u0641",start:"2026-03-01",message:"\u0643\u0644 \u0631\u0645\u0636\u0627\u0646 \u0648\u0623\u0646\u062A \u0623\u0642\u0631\u0628 \u0644\u0644\u0647 \u0648\u0623\u0642\u0631\u0628 \u0644\u064A\u0651. \u0639\u0633\u0649 \u0627\u0644\u0634\u0647\u0631 \u064A\u062C\u064A\u0628 \u0644\u0643 \u0643\u0644 \u0627\u0644\u0644\u064A \u0646\u0641\u0633\u0643 \u0641\u064A\u0647\u060C \u0648\u062A\u0641\u0636\u0644 \u062F\u0627\u064A\u0645\u064B\u0627 \u0645\u0628\u0633\u0648\u0637.",song:{type:"none",value:""},art:[["\u{1F319}","#e9c46a"],["\u{1F3EE}","#8fd6b4"],["\u{1F54C}","#e9c46a"]]}},{key:"engagement",name:"\u062E\u0637\u0648\u0628\u0629 \u0648\u0632\u0648\u0627\u062C",emoji:"\u{1F48D}",mood:"\u0643\u0644\u0627\u0633\u064A\u0643 \u0648\u0630\u0647\u0628\u064A",desc:"\u0623\u0644\u0648\u0627\u0646 \u0634\u0645\u0628\u0627\u0646\u064A\u0627 \u0648\u0630\u0647\u0628\u064A \u0648\u062E\u0637 \u0639\u0631\u0628\u064A \u0623\u0646\u064A\u0642\u060C \u0644\u062E\u0637\u0648\u0628\u0629 \u0623\u0648 \u0643\u062A\u0628 \u0643\u062A\u0627\u0628 \u0623\u0648 \u0630\u0643\u0631\u0649 \u062C\u0648\u0627\u0632.",vars:{bg:"#1a1410",bg2:"#332619",card:"#241b13",ink:"#fff9ef",muted:"#dcc6a5",accent:"#e0b268",accent2:"#f7e7c8",gold:"#e0b268",env:"#6d5330",flap:"#54401f"},display:"Amiri",body:"Cairo",seal:"\u{1F48D}",surprise:"\u0645\u0646 \u0623\u0648\u0644 \u064A\u0648\u0645\u060C \u0648\u0623\u0646\u0627 \u0639\u0627\u0631\u0641 \u0625\u0646 \u0627\u0644\u0628\u064A\u062A \u0628\u064A\u062A\u064A \u0647\u0648 \u0627\u0644\u0644\u064A \u0641\u064A\u0647 \u0623\u0646\u062A \u{1F48D}",promises:["\u0623\u0648\u0639\u062F\u0643 \u0628\u064A\u062A \u0641\u064A\u0647 \u062D\u0646\u064A\u0629 \u0642\u0628\u0644 \u0623\u064A \u062D\u0627\u062C\u0629","\u0623\u0648\u0639\u062F\u0643 \u0646\u0643\u0628\u0631 \u0633\u0648\u0627 \u0648\u0646\u0641\u0636\u0644 \u0628\u0646\u0641\u0633 \u0627\u0644\u062D\u0628","\u0623\u0648\u0639\u062F\u0643 \u0623\u0643\u0648\u0646 \u0631\u0641\u064A\u0642\u0643 \u0645\u0634 \u0628\u0633 \u062C\u0648\u0632\u0643"],sample:{from:"\u0645\u0635\u0637\u0641\u0649",to:"\u0633\u0644\u0645\u0649",start:"2025-06-12",message:"\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0628\u062F\u0627\u064A\u0629 \u062D\u0643\u0627\u064A\u062A\u0646\u0627 \u0631\u0633\u0645\u064A\u064B\u0627. \u0634\u0643\u0631\u064B\u0627 \u0625\u0646\u0643 \u0648\u0627\u0641\u0642\u062A\u064A\u060C \u0648\u0634\u0643\u0631\u064B\u0627 \u0644\u0643\u0644 \u0627\u0644\u0644\u064A \u062C\u0627\u064A \u0628\u064A\u0646\u0627.",song:{type:"none",value:""},art:[["\u{1F48D}","#e0b268"],["\u{1F942}","#f7e7c8"],["\u{1F90D}","#e0b268"]]}},{key:"newyear",name:"\u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629",emoji:"\u2728",mood:"\u0644\u064A\u0644 \u0648\u0646\u062C\u0648\u0645",desc:"\u0643\u062D\u0644\u064A \u063A\u0627\u0645\u0642 \u0648\u0630\u0647\u0628\u064A \u0648\u0646\u062C\u0648\u0645\u060C \u0644\u062A\u0642\u0648\u0644 \u0644\u062D\u062F \u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0645\u0639\u0627\u064A\u0627 \u0641\u064A \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629.",vars:{bg:"#070b1a",bg2:"#121c3d",card:"#0d1430",ink:"#f5f7ff",muted:"#b4bede",accent:"#ffd166",accent2:"#9db4ff",gold:"#ffd166",env:"#22305e",flap:"#182349"},display:"Lalezar",body:"Cairo",seal:"\u2728",surprise:"\u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0623\u0648\u0644 \u062D\u062F \u0623\u0641\u0643\u0631 \u0641\u064A\u0647 \u0648\u0623\u0648\u0644 \u062D\u062F \u0628\u0634\u062A\u0627\u0642 \u0644\u0647 \u2728",promises:["\u0623\u0648\u0639\u062F\u0643 \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062C\u0627\u064A\u0629 \u0623\u062D\u0644\u0649","\u0623\u0648\u0639\u062F\u0643 \u0645\u0646\u0633\u064A\u0628\u0634 \u0628\u0639\u0636","\u0623\u0648\u0639\u062F\u0643 \u0646\u062D\u0642\u0642 \u062D\u0627\u062C\u0629 \u0643\u0646\u0627 \u062E\u0627\u064A\u0641\u064A\u0646 \u0645\u0646\u0647\u0627"],sample:{from:"\u0633\u0627\u0631\u0629",to:"\u0645\u0646\u0629",start:"2022-01-01",message:"\u0633\u0646\u0629 \u062C\u062F\u064A\u062F\u0629 \u0648\u0628\u062F\u0627\u064A\u0629 \u062C\u062F\u064A\u062F\u0629\u060C \u0648\u0623\u0646\u0627 \u0639\u0627\u064A\u0632\u0629 \u0627\u0644\u0633\u0646\u0629 \u062F\u064A \u062A\u0643\u0648\u0646 \u0644\u064A\u0643\u064A \u0641\u064A\u0647\u0627 \u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629 \u0643\u0644 \u0634\u0647\u0631.",song:{type:"none",value:""},art:[["\u2728","#ffd166"],["\u{1F386}","#9db4ff"],["\u{1F31F}","#ffd166"]]}}],J=t=>$.find(e=>e.key===t)||$[0];var p=(t="")=>String(t).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),ln=`
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJS = (cb, mod) => function __require() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// node_modules/qrcode/lib/can-promise.js
+var require_can_promise = __commonJS({
+  "node_modules/qrcode/lib/can-promise.js"(exports, module) {
+    module.exports = function() {
+      return typeof Promise === "function" && Promise.prototype && Promise.prototype.then;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/utils.js
+var require_utils = __commonJS({
+  "node_modules/qrcode/lib/core/utils.js"(exports) {
+    var toSJISFunction;
+    var CODEWORDS_COUNT = [
+      0,
+      // Not used
+      26,
+      44,
+      70,
+      100,
+      134,
+      172,
+      196,
+      242,
+      292,
+      346,
+      404,
+      466,
+      532,
+      581,
+      655,
+      733,
+      815,
+      901,
+      991,
+      1085,
+      1156,
+      1258,
+      1364,
+      1474,
+      1588,
+      1706,
+      1828,
+      1921,
+      2051,
+      2185,
+      2323,
+      2465,
+      2611,
+      2761,
+      2876,
+      3034,
+      3196,
+      3362,
+      3532,
+      3706
+    ];
+    exports.getSymbolSize = function getSymbolSize(version) {
+      if (!version) throw new Error('"version" cannot be null or undefined');
+      if (version < 1 || version > 40) throw new Error('"version" should be in range from 1 to 40');
+      return version * 4 + 17;
+    };
+    exports.getSymbolTotalCodewords = function getSymbolTotalCodewords(version) {
+      return CODEWORDS_COUNT[version];
+    };
+    exports.getBCHDigit = function(data) {
+      let digit = 0;
+      while (data !== 0) {
+        digit++;
+        data >>>= 1;
+      }
+      return digit;
+    };
+    exports.setToSJISFunction = function setToSJISFunction(f) {
+      if (typeof f !== "function") {
+        throw new Error('"toSJISFunc" is not a valid function.');
+      }
+      toSJISFunction = f;
+    };
+    exports.isKanjiModeEnabled = function() {
+      return typeof toSJISFunction !== "undefined";
+    };
+    exports.toSJIS = function toSJIS(kanji) {
+      return toSJISFunction(kanji);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/error-correction-level.js
+var require_error_correction_level = __commonJS({
+  "node_modules/qrcode/lib/core/error-correction-level.js"(exports) {
+    exports.L = { bit: 1 };
+    exports.M = { bit: 0 };
+    exports.Q = { bit: 3 };
+    exports.H = { bit: 2 };
+    function fromString(string) {
+      if (typeof string !== "string") {
+        throw new Error("Param is not a string");
+      }
+      const lcStr = string.toLowerCase();
+      switch (lcStr) {
+        case "l":
+        case "low":
+          return exports.L;
+        case "m":
+        case "medium":
+          return exports.M;
+        case "q":
+        case "quartile":
+          return exports.Q;
+        case "h":
+        case "high":
+          return exports.H;
+        default:
+          throw new Error("Unknown EC Level: " + string);
+      }
+    }
+    exports.isValid = function isValid(level) {
+      return level && typeof level.bit !== "undefined" && level.bit >= 0 && level.bit < 4;
+    };
+    exports.from = function from(value, defaultValue) {
+      if (exports.isValid(value)) {
+        return value;
+      }
+      try {
+        return fromString(value);
+      } catch (e) {
+        return defaultValue;
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/bit-buffer.js
+var require_bit_buffer = __commonJS({
+  "node_modules/qrcode/lib/core/bit-buffer.js"(exports, module) {
+    function BitBuffer() {
+      this.buffer = [];
+      this.length = 0;
+    }
+    BitBuffer.prototype = {
+      get: function(index) {
+        const bufIndex = Math.floor(index / 8);
+        return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) === 1;
+      },
+      put: function(num, length) {
+        for (let i = 0; i < length; i++) {
+          this.putBit((num >>> length - i - 1 & 1) === 1);
+        }
+      },
+      getLengthInBits: function() {
+        return this.length;
+      },
+      putBit: function(bit) {
+        const bufIndex = Math.floor(this.length / 8);
+        if (this.buffer.length <= bufIndex) {
+          this.buffer.push(0);
+        }
+        if (bit) {
+          this.buffer[bufIndex] |= 128 >>> this.length % 8;
+        }
+        this.length++;
+      }
+    };
+    module.exports = BitBuffer;
+  }
+});
+
+// node_modules/qrcode/lib/core/bit-matrix.js
+var require_bit_matrix = __commonJS({
+  "node_modules/qrcode/lib/core/bit-matrix.js"(exports, module) {
+    function BitMatrix(size) {
+      if (!size || size < 1) {
+        throw new Error("BitMatrix size must be defined and greater than 0");
+      }
+      this.size = size;
+      this.data = new Uint8Array(size * size);
+      this.reservedBit = new Uint8Array(size * size);
+    }
+    BitMatrix.prototype.set = function(row, col, value, reserved) {
+      const index = row * this.size + col;
+      this.data[index] = value;
+      if (reserved) this.reservedBit[index] = true;
+    };
+    BitMatrix.prototype.get = function(row, col) {
+      return this.data[row * this.size + col];
+    };
+    BitMatrix.prototype.xor = function(row, col, value) {
+      this.data[row * this.size + col] ^= value;
+    };
+    BitMatrix.prototype.isReserved = function(row, col) {
+      return this.reservedBit[row * this.size + col];
+    };
+    module.exports = BitMatrix;
+  }
+});
+
+// node_modules/qrcode/lib/core/alignment-pattern.js
+var require_alignment_pattern = __commonJS({
+  "node_modules/qrcode/lib/core/alignment-pattern.js"(exports) {
+    var getSymbolSize = require_utils().getSymbolSize;
+    exports.getRowColCoords = function getRowColCoords(version) {
+      if (version === 1) return [];
+      const posCount = Math.floor(version / 7) + 2;
+      const size = getSymbolSize(version);
+      const intervals = size === 145 ? 26 : Math.ceil((size - 13) / (2 * posCount - 2)) * 2;
+      const positions = [size - 7];
+      for (let i = 1; i < posCount - 1; i++) {
+        positions[i] = positions[i - 1] - intervals;
+      }
+      positions.push(6);
+      return positions.reverse();
+    };
+    exports.getPositions = function getPositions(version) {
+      const coords = [];
+      const pos = exports.getRowColCoords(version);
+      const posLength = pos.length;
+      for (let i = 0; i < posLength; i++) {
+        for (let j = 0; j < posLength; j++) {
+          if (i === 0 && j === 0 || // top-left
+          i === 0 && j === posLength - 1 || // bottom-left
+          i === posLength - 1 && j === 0) {
+            continue;
+          }
+          coords.push([pos[i], pos[j]]);
+        }
+      }
+      return coords;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/finder-pattern.js
+var require_finder_pattern = __commonJS({
+  "node_modules/qrcode/lib/core/finder-pattern.js"(exports) {
+    var getSymbolSize = require_utils().getSymbolSize;
+    var FINDER_PATTERN_SIZE = 7;
+    exports.getPositions = function getPositions(version) {
+      const size = getSymbolSize(version);
+      return [
+        // top-left
+        [0, 0],
+        // top-right
+        [size - FINDER_PATTERN_SIZE, 0],
+        // bottom-left
+        [0, size - FINDER_PATTERN_SIZE]
+      ];
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/mask-pattern.js
+var require_mask_pattern = __commonJS({
+  "node_modules/qrcode/lib/core/mask-pattern.js"(exports) {
+    exports.Patterns = {
+      PATTERN000: 0,
+      PATTERN001: 1,
+      PATTERN010: 2,
+      PATTERN011: 3,
+      PATTERN100: 4,
+      PATTERN101: 5,
+      PATTERN110: 6,
+      PATTERN111: 7
+    };
+    var PenaltyScores = {
+      N1: 3,
+      N2: 3,
+      N3: 40,
+      N4: 10
+    };
+    exports.isValid = function isValid(mask) {
+      return mask != null && mask !== "" && !isNaN(mask) && mask >= 0 && mask <= 7;
+    };
+    exports.from = function from(value) {
+      return exports.isValid(value) ? parseInt(value, 10) : void 0;
+    };
+    exports.getPenaltyN1 = function getPenaltyN1(data) {
+      const size = data.size;
+      let points = 0;
+      let sameCountCol = 0;
+      let sameCountRow = 0;
+      let lastCol = null;
+      let lastRow = null;
+      for (let row = 0; row < size; row++) {
+        sameCountCol = sameCountRow = 0;
+        lastCol = lastRow = null;
+        for (let col = 0; col < size; col++) {
+          let module2 = data.get(row, col);
+          if (module2 === lastCol) {
+            sameCountCol++;
+          } else {
+            if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5);
+            lastCol = module2;
+            sameCountCol = 1;
+          }
+          module2 = data.get(col, row);
+          if (module2 === lastRow) {
+            sameCountRow++;
+          } else {
+            if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5);
+            lastRow = module2;
+            sameCountRow = 1;
+          }
+        }
+        if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5);
+        if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5);
+      }
+      return points;
+    };
+    exports.getPenaltyN2 = function getPenaltyN2(data) {
+      const size = data.size;
+      let points = 0;
+      for (let row = 0; row < size - 1; row++) {
+        for (let col = 0; col < size - 1; col++) {
+          const last = data.get(row, col) + data.get(row, col + 1) + data.get(row + 1, col) + data.get(row + 1, col + 1);
+          if (last === 4 || last === 0) points++;
+        }
+      }
+      return points * PenaltyScores.N2;
+    };
+    exports.getPenaltyN3 = function getPenaltyN3(data) {
+      const size = data.size;
+      let points = 0;
+      let bitsCol = 0;
+      let bitsRow = 0;
+      for (let row = 0; row < size; row++) {
+        bitsCol = bitsRow = 0;
+        for (let col = 0; col < size; col++) {
+          bitsCol = bitsCol << 1 & 2047 | data.get(row, col);
+          if (col >= 10 && (bitsCol === 1488 || bitsCol === 93)) points++;
+          bitsRow = bitsRow << 1 & 2047 | data.get(col, row);
+          if (col >= 10 && (bitsRow === 1488 || bitsRow === 93)) points++;
+        }
+      }
+      return points * PenaltyScores.N3;
+    };
+    exports.getPenaltyN4 = function getPenaltyN4(data) {
+      let darkCount = 0;
+      const modulesCount = data.data.length;
+      for (let i = 0; i < modulesCount; i++) darkCount += data.data[i];
+      const k = Math.abs(Math.ceil(darkCount * 100 / modulesCount / 5) - 10);
+      return k * PenaltyScores.N4;
+    };
+    function getMaskAt(maskPattern, i, j) {
+      switch (maskPattern) {
+        case exports.Patterns.PATTERN000:
+          return (i + j) % 2 === 0;
+        case exports.Patterns.PATTERN001:
+          return i % 2 === 0;
+        case exports.Patterns.PATTERN010:
+          return j % 3 === 0;
+        case exports.Patterns.PATTERN011:
+          return (i + j) % 3 === 0;
+        case exports.Patterns.PATTERN100:
+          return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+        case exports.Patterns.PATTERN101:
+          return i * j % 2 + i * j % 3 === 0;
+        case exports.Patterns.PATTERN110:
+          return (i * j % 2 + i * j % 3) % 2 === 0;
+        case exports.Patterns.PATTERN111:
+          return (i * j % 3 + (i + j) % 2) % 2 === 0;
+        default:
+          throw new Error("bad maskPattern:" + maskPattern);
+      }
+    }
+    exports.applyMask = function applyMask(pattern, data) {
+      const size = data.size;
+      for (let col = 0; col < size; col++) {
+        for (let row = 0; row < size; row++) {
+          if (data.isReserved(row, col)) continue;
+          data.xor(row, col, getMaskAt(pattern, row, col));
+        }
+      }
+    };
+    exports.getBestMask = function getBestMask(data, setupFormatFunc) {
+      const numPatterns = Object.keys(exports.Patterns).length;
+      let bestPattern = 0;
+      let lowerPenalty = Infinity;
+      for (let p = 0; p < numPatterns; p++) {
+        setupFormatFunc(p);
+        exports.applyMask(p, data);
+        const penalty = exports.getPenaltyN1(data) + exports.getPenaltyN2(data) + exports.getPenaltyN3(data) + exports.getPenaltyN4(data);
+        exports.applyMask(p, data);
+        if (penalty < lowerPenalty) {
+          lowerPenalty = penalty;
+          bestPattern = p;
+        }
+      }
+      return bestPattern;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/error-correction-code.js
+var require_error_correction_code = __commonJS({
+  "node_modules/qrcode/lib/core/error-correction-code.js"(exports) {
+    var ECLevel = require_error_correction_level();
+    var EC_BLOCKS_TABLE = [
+      // L  M  Q  H
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      1,
+      2,
+      2,
+      4,
+      1,
+      2,
+      4,
+      4,
+      2,
+      4,
+      4,
+      4,
+      2,
+      4,
+      6,
+      5,
+      2,
+      4,
+      6,
+      6,
+      2,
+      5,
+      8,
+      8,
+      4,
+      5,
+      8,
+      8,
+      4,
+      5,
+      8,
+      11,
+      4,
+      8,
+      10,
+      11,
+      4,
+      9,
+      12,
+      16,
+      4,
+      9,
+      16,
+      16,
+      6,
+      10,
+      12,
+      18,
+      6,
+      10,
+      17,
+      16,
+      6,
+      11,
+      16,
+      19,
+      6,
+      13,
+      18,
+      21,
+      7,
+      14,
+      21,
+      25,
+      8,
+      16,
+      20,
+      25,
+      8,
+      17,
+      23,
+      25,
+      9,
+      17,
+      23,
+      34,
+      9,
+      18,
+      25,
+      30,
+      10,
+      20,
+      27,
+      32,
+      12,
+      21,
+      29,
+      35,
+      12,
+      23,
+      34,
+      37,
+      12,
+      25,
+      34,
+      40,
+      13,
+      26,
+      35,
+      42,
+      14,
+      28,
+      38,
+      45,
+      15,
+      29,
+      40,
+      48,
+      16,
+      31,
+      43,
+      51,
+      17,
+      33,
+      45,
+      54,
+      18,
+      35,
+      48,
+      57,
+      19,
+      37,
+      51,
+      60,
+      19,
+      38,
+      53,
+      63,
+      20,
+      40,
+      56,
+      66,
+      21,
+      43,
+      59,
+      70,
+      22,
+      45,
+      62,
+      74,
+      24,
+      47,
+      65,
+      77,
+      25,
+      49,
+      68,
+      81
+    ];
+    var EC_CODEWORDS_TABLE = [
+      // L  M  Q  H
+      7,
+      10,
+      13,
+      17,
+      10,
+      16,
+      22,
+      28,
+      15,
+      26,
+      36,
+      44,
+      20,
+      36,
+      52,
+      64,
+      26,
+      48,
+      72,
+      88,
+      36,
+      64,
+      96,
+      112,
+      40,
+      72,
+      108,
+      130,
+      48,
+      88,
+      132,
+      156,
+      60,
+      110,
+      160,
+      192,
+      72,
+      130,
+      192,
+      224,
+      80,
+      150,
+      224,
+      264,
+      96,
+      176,
+      260,
+      308,
+      104,
+      198,
+      288,
+      352,
+      120,
+      216,
+      320,
+      384,
+      132,
+      240,
+      360,
+      432,
+      144,
+      280,
+      408,
+      480,
+      168,
+      308,
+      448,
+      532,
+      180,
+      338,
+      504,
+      588,
+      196,
+      364,
+      546,
+      650,
+      224,
+      416,
+      600,
+      700,
+      224,
+      442,
+      644,
+      750,
+      252,
+      476,
+      690,
+      816,
+      270,
+      504,
+      750,
+      900,
+      300,
+      560,
+      810,
+      960,
+      312,
+      588,
+      870,
+      1050,
+      336,
+      644,
+      952,
+      1110,
+      360,
+      700,
+      1020,
+      1200,
+      390,
+      728,
+      1050,
+      1260,
+      420,
+      784,
+      1140,
+      1350,
+      450,
+      812,
+      1200,
+      1440,
+      480,
+      868,
+      1290,
+      1530,
+      510,
+      924,
+      1350,
+      1620,
+      540,
+      980,
+      1440,
+      1710,
+      570,
+      1036,
+      1530,
+      1800,
+      570,
+      1064,
+      1590,
+      1890,
+      600,
+      1120,
+      1680,
+      1980,
+      630,
+      1204,
+      1770,
+      2100,
+      660,
+      1260,
+      1860,
+      2220,
+      720,
+      1316,
+      1950,
+      2310,
+      750,
+      1372,
+      2040,
+      2430
+    ];
+    exports.getBlocksCount = function getBlocksCount(version, errorCorrectionLevel) {
+      switch (errorCorrectionLevel) {
+        case ECLevel.L:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 0];
+        case ECLevel.M:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 1];
+        case ECLevel.Q:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 2];
+        case ECLevel.H:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 3];
+        default:
+          return void 0;
+      }
+    };
+    exports.getTotalCodewordsCount = function getTotalCodewordsCount(version, errorCorrectionLevel) {
+      switch (errorCorrectionLevel) {
+        case ECLevel.L:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 0];
+        case ECLevel.M:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 1];
+        case ECLevel.Q:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 2];
+        case ECLevel.H:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 3];
+        default:
+          return void 0;
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/galois-field.js
+var require_galois_field = __commonJS({
+  "node_modules/qrcode/lib/core/galois-field.js"(exports) {
+    var EXP_TABLE = new Uint8Array(512);
+    var LOG_TABLE = new Uint8Array(256);
+    (function initTables() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP_TABLE[i] = x;
+        LOG_TABLE[x] = i;
+        x <<= 1;
+        if (x & 256) {
+          x ^= 285;
+        }
+      }
+      for (let i = 255; i < 512; i++) {
+        EXP_TABLE[i] = EXP_TABLE[i - 255];
+      }
+    })();
+    exports.log = function log(n) {
+      if (n < 1) throw new Error("log(" + n + ")");
+      return LOG_TABLE[n];
+    };
+    exports.exp = function exp(n) {
+      return EXP_TABLE[n];
+    };
+    exports.mul = function mul(x, y) {
+      if (x === 0 || y === 0) return 0;
+      return EXP_TABLE[LOG_TABLE[x] + LOG_TABLE[y]];
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/polynomial.js
+var require_polynomial = __commonJS({
+  "node_modules/qrcode/lib/core/polynomial.js"(exports) {
+    var GF = require_galois_field();
+    exports.mul = function mul(p1, p2) {
+      const coeff = new Uint8Array(p1.length + p2.length - 1);
+      for (let i = 0; i < p1.length; i++) {
+        for (let j = 0; j < p2.length; j++) {
+          coeff[i + j] ^= GF.mul(p1[i], p2[j]);
+        }
+      }
+      return coeff;
+    };
+    exports.mod = function mod(divident, divisor) {
+      let result = new Uint8Array(divident);
+      while (result.length - divisor.length >= 0) {
+        const coeff = result[0];
+        for (let i = 0; i < divisor.length; i++) {
+          result[i] ^= GF.mul(divisor[i], coeff);
+        }
+        let offset = 0;
+        while (offset < result.length && result[offset] === 0) offset++;
+        result = result.slice(offset);
+      }
+      return result;
+    };
+    exports.generateECPolynomial = function generateECPolynomial(degree) {
+      let poly = new Uint8Array([1]);
+      for (let i = 0; i < degree; i++) {
+        poly = exports.mul(poly, new Uint8Array([1, GF.exp(i)]));
+      }
+      return poly;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/reed-solomon-encoder.js
+var require_reed_solomon_encoder = __commonJS({
+  "node_modules/qrcode/lib/core/reed-solomon-encoder.js"(exports, module) {
+    var Polynomial = require_polynomial();
+    function ReedSolomonEncoder(degree) {
+      this.genPoly = void 0;
+      this.degree = degree;
+      if (this.degree) this.initialize(this.degree);
+    }
+    ReedSolomonEncoder.prototype.initialize = function initialize(degree) {
+      this.degree = degree;
+      this.genPoly = Polynomial.generateECPolynomial(this.degree);
+    };
+    ReedSolomonEncoder.prototype.encode = function encode(data) {
+      if (!this.genPoly) {
+        throw new Error("Encoder not initialized");
+      }
+      const paddedData = new Uint8Array(data.length + this.degree);
+      paddedData.set(data);
+      const remainder = Polynomial.mod(paddedData, this.genPoly);
+      const start = this.degree - remainder.length;
+      if (start > 0) {
+        const buff = new Uint8Array(this.degree);
+        buff.set(remainder, start);
+        return buff;
+      }
+      return remainder;
+    };
+    module.exports = ReedSolomonEncoder;
+  }
+});
+
+// node_modules/qrcode/lib/core/version-check.js
+var require_version_check = __commonJS({
+  "node_modules/qrcode/lib/core/version-check.js"(exports) {
+    exports.isValid = function isValid(version) {
+      return !isNaN(version) && version >= 1 && version <= 40;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/regex.js
+var require_regex = __commonJS({
+  "node_modules/qrcode/lib/core/regex.js"(exports) {
+    var numeric = "[0-9]+";
+    var alphanumeric = "[A-Z $%*+\\-./:]+";
+    var kanji = "(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";
+    kanji = kanji.replace(/u/g, "\\u");
+    var byte = "(?:(?![A-Z0-9 $%*+\\-./:]|" + kanji + ")(?:.|[\r\n]))+";
+    exports.KANJI = new RegExp(kanji, "g");
+    exports.BYTE_KANJI = new RegExp("[^A-Z0-9 $%*+\\-./:]+", "g");
+    exports.BYTE = new RegExp(byte, "g");
+    exports.NUMERIC = new RegExp(numeric, "g");
+    exports.ALPHANUMERIC = new RegExp(alphanumeric, "g");
+    var TEST_KANJI = new RegExp("^" + kanji + "$");
+    var TEST_NUMERIC = new RegExp("^" + numeric + "$");
+    var TEST_ALPHANUMERIC = new RegExp("^[A-Z0-9 $%*+\\-./:]+$");
+    exports.testKanji = function testKanji(str) {
+      return TEST_KANJI.test(str);
+    };
+    exports.testNumeric = function testNumeric(str) {
+      return TEST_NUMERIC.test(str);
+    };
+    exports.testAlphanumeric = function testAlphanumeric(str) {
+      return TEST_ALPHANUMERIC.test(str);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/mode.js
+var require_mode = __commonJS({
+  "node_modules/qrcode/lib/core/mode.js"(exports) {
+    var VersionCheck = require_version_check();
+    var Regex = require_regex();
+    exports.NUMERIC = {
+      id: "Numeric",
+      bit: 1 << 0,
+      ccBits: [10, 12, 14]
+    };
+    exports.ALPHANUMERIC = {
+      id: "Alphanumeric",
+      bit: 1 << 1,
+      ccBits: [9, 11, 13]
+    };
+    exports.BYTE = {
+      id: "Byte",
+      bit: 1 << 2,
+      ccBits: [8, 16, 16]
+    };
+    exports.KANJI = {
+      id: "Kanji",
+      bit: 1 << 3,
+      ccBits: [8, 10, 12]
+    };
+    exports.MIXED = {
+      bit: -1
+    };
+    exports.getCharCountIndicator = function getCharCountIndicator(mode, version) {
+      if (!mode.ccBits) throw new Error("Invalid mode: " + mode);
+      if (!VersionCheck.isValid(version)) {
+        throw new Error("Invalid version: " + version);
+      }
+      if (version >= 1 && version < 10) return mode.ccBits[0];
+      else if (version < 27) return mode.ccBits[1];
+      return mode.ccBits[2];
+    };
+    exports.getBestModeForData = function getBestModeForData(dataStr) {
+      if (Regex.testNumeric(dataStr)) return exports.NUMERIC;
+      else if (Regex.testAlphanumeric(dataStr)) return exports.ALPHANUMERIC;
+      else if (Regex.testKanji(dataStr)) return exports.KANJI;
+      else return exports.BYTE;
+    };
+    exports.toString = function toString(mode) {
+      if (mode && mode.id) return mode.id;
+      throw new Error("Invalid mode");
+    };
+    exports.isValid = function isValid(mode) {
+      return mode && mode.bit && mode.ccBits;
+    };
+    function fromString(string) {
+      if (typeof string !== "string") {
+        throw new Error("Param is not a string");
+      }
+      const lcStr = string.toLowerCase();
+      switch (lcStr) {
+        case "numeric":
+          return exports.NUMERIC;
+        case "alphanumeric":
+          return exports.ALPHANUMERIC;
+        case "kanji":
+          return exports.KANJI;
+        case "byte":
+          return exports.BYTE;
+        default:
+          throw new Error("Unknown mode: " + string);
+      }
+    }
+    exports.from = function from(value, defaultValue) {
+      if (exports.isValid(value)) {
+        return value;
+      }
+      try {
+        return fromString(value);
+      } catch (e) {
+        return defaultValue;
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/version.js
+var require_version = __commonJS({
+  "node_modules/qrcode/lib/core/version.js"(exports) {
+    var Utils = require_utils();
+    var ECCode = require_error_correction_code();
+    var ECLevel = require_error_correction_level();
+    var Mode = require_mode();
+    var VersionCheck = require_version_check();
+    var G18 = 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0;
+    var G18_BCH = Utils.getBCHDigit(G18);
+    function getBestVersionForDataLength(mode, length, errorCorrectionLevel) {
+      for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+        if (length <= exports.getCapacity(currentVersion, errorCorrectionLevel, mode)) {
+          return currentVersion;
+        }
+      }
+      return void 0;
+    }
+    function getReservedBitsCount(mode, version) {
+      return Mode.getCharCountIndicator(mode, version) + 4;
+    }
+    function getTotalBitsFromDataArray(segments, version) {
+      let totalBits = 0;
+      segments.forEach(function(data) {
+        const reservedBits = getReservedBitsCount(data.mode, version);
+        totalBits += reservedBits + data.getBitsLength();
+      });
+      return totalBits;
+    }
+    function getBestVersionForMixedData(segments, errorCorrectionLevel) {
+      for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+        const length = getTotalBitsFromDataArray(segments, currentVersion);
+        if (length <= exports.getCapacity(currentVersion, errorCorrectionLevel, Mode.MIXED)) {
+          return currentVersion;
+        }
+      }
+      return void 0;
+    }
+    exports.from = function from(value, defaultValue) {
+      if (VersionCheck.isValid(value)) {
+        return parseInt(value, 10);
+      }
+      return defaultValue;
+    };
+    exports.getCapacity = function getCapacity(version, errorCorrectionLevel, mode) {
+      if (!VersionCheck.isValid(version)) {
+        throw new Error("Invalid QR Code version");
+      }
+      if (typeof mode === "undefined") mode = Mode.BYTE;
+      const totalCodewords = Utils.getSymbolTotalCodewords(version);
+      const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel);
+      const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8;
+      if (mode === Mode.MIXED) return dataTotalCodewordsBits;
+      const usableBits = dataTotalCodewordsBits - getReservedBitsCount(mode, version);
+      switch (mode) {
+        case Mode.NUMERIC:
+          return Math.floor(usableBits / 10 * 3);
+        case Mode.ALPHANUMERIC:
+          return Math.floor(usableBits / 11 * 2);
+        case Mode.KANJI:
+          return Math.floor(usableBits / 13);
+        case Mode.BYTE:
+        default:
+          return Math.floor(usableBits / 8);
+      }
+    };
+    exports.getBestVersionForData = function getBestVersionForData(data, errorCorrectionLevel) {
+      let seg;
+      const ecl = ECLevel.from(errorCorrectionLevel, ECLevel.M);
+      if (Array.isArray(data)) {
+        if (data.length > 1) {
+          return getBestVersionForMixedData(data, ecl);
+        }
+        if (data.length === 0) {
+          return 1;
+        }
+        seg = data[0];
+      } else {
+        seg = data;
+      }
+      return getBestVersionForDataLength(seg.mode, seg.getLength(), ecl);
+    };
+    exports.getEncodedBits = function getEncodedBits(version) {
+      if (!VersionCheck.isValid(version) || version < 7) {
+        throw new Error("Invalid QR Code version");
+      }
+      let d = version << 12;
+      while (Utils.getBCHDigit(d) - G18_BCH >= 0) {
+        d ^= G18 << Utils.getBCHDigit(d) - G18_BCH;
+      }
+      return version << 12 | d;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/format-info.js
+var require_format_info = __commonJS({
+  "node_modules/qrcode/lib/core/format-info.js"(exports) {
+    var Utils = require_utils();
+    var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
+    var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
+    var G15_BCH = Utils.getBCHDigit(G15);
+    exports.getEncodedBits = function getEncodedBits(errorCorrectionLevel, mask) {
+      const data = errorCorrectionLevel.bit << 3 | mask;
+      let d = data << 10;
+      while (Utils.getBCHDigit(d) - G15_BCH >= 0) {
+        d ^= G15 << Utils.getBCHDigit(d) - G15_BCH;
+      }
+      return (data << 10 | d) ^ G15_MASK;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/numeric-data.js
+var require_numeric_data = __commonJS({
+  "node_modules/qrcode/lib/core/numeric-data.js"(exports, module) {
+    var Mode = require_mode();
+    function NumericData(data) {
+      this.mode = Mode.NUMERIC;
+      this.data = data.toString();
+    }
+    NumericData.getBitsLength = function getBitsLength(length) {
+      return 10 * Math.floor(length / 3) + (length % 3 ? length % 3 * 3 + 1 : 0);
+    };
+    NumericData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    NumericData.prototype.getBitsLength = function getBitsLength() {
+      return NumericData.getBitsLength(this.data.length);
+    };
+    NumericData.prototype.write = function write(bitBuffer) {
+      let i, group, value;
+      for (i = 0; i + 3 <= this.data.length; i += 3) {
+        group = this.data.substr(i, 3);
+        value = parseInt(group, 10);
+        bitBuffer.put(value, 10);
+      }
+      const remainingNum = this.data.length - i;
+      if (remainingNum > 0) {
+        group = this.data.substr(i);
+        value = parseInt(group, 10);
+        bitBuffer.put(value, remainingNum * 3 + 1);
+      }
+    };
+    module.exports = NumericData;
+  }
+});
+
+// node_modules/qrcode/lib/core/alphanumeric-data.js
+var require_alphanumeric_data = __commonJS({
+  "node_modules/qrcode/lib/core/alphanumeric-data.js"(exports, module) {
+    var Mode = require_mode();
+    var ALPHA_NUM_CHARS = [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z",
+      " ",
+      "$",
+      "%",
+      "*",
+      "+",
+      "-",
+      ".",
+      "/",
+      ":"
+    ];
+    function AlphanumericData(data) {
+      this.mode = Mode.ALPHANUMERIC;
+      this.data = data;
+    }
+    AlphanumericData.getBitsLength = function getBitsLength(length) {
+      return 11 * Math.floor(length / 2) + 6 * (length % 2);
+    };
+    AlphanumericData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    AlphanumericData.prototype.getBitsLength = function getBitsLength() {
+      return AlphanumericData.getBitsLength(this.data.length);
+    };
+    AlphanumericData.prototype.write = function write(bitBuffer) {
+      let i;
+      for (i = 0; i + 2 <= this.data.length; i += 2) {
+        let value = ALPHA_NUM_CHARS.indexOf(this.data[i]) * 45;
+        value += ALPHA_NUM_CHARS.indexOf(this.data[i + 1]);
+        bitBuffer.put(value, 11);
+      }
+      if (this.data.length % 2) {
+        bitBuffer.put(ALPHA_NUM_CHARS.indexOf(this.data[i]), 6);
+      }
+    };
+    module.exports = AlphanumericData;
+  }
+});
+
+// node_modules/qrcode/lib/core/byte-data.js
+var require_byte_data = __commonJS({
+  "node_modules/qrcode/lib/core/byte-data.js"(exports, module) {
+    var Mode = require_mode();
+    function ByteData(data) {
+      this.mode = Mode.BYTE;
+      if (typeof data === "string") {
+        this.data = new TextEncoder().encode(data);
+      } else {
+        this.data = new Uint8Array(data);
+      }
+    }
+    ByteData.getBitsLength = function getBitsLength(length) {
+      return length * 8;
+    };
+    ByteData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    ByteData.prototype.getBitsLength = function getBitsLength() {
+      return ByteData.getBitsLength(this.data.length);
+    };
+    ByteData.prototype.write = function(bitBuffer) {
+      for (let i = 0, l = this.data.length; i < l; i++) {
+        bitBuffer.put(this.data[i], 8);
+      }
+    };
+    module.exports = ByteData;
+  }
+});
+
+// node_modules/qrcode/lib/core/kanji-data.js
+var require_kanji_data = __commonJS({
+  "node_modules/qrcode/lib/core/kanji-data.js"(exports, module) {
+    var Mode = require_mode();
+    var Utils = require_utils();
+    function KanjiData(data) {
+      this.mode = Mode.KANJI;
+      this.data = data;
+    }
+    KanjiData.getBitsLength = function getBitsLength(length) {
+      return length * 13;
+    };
+    KanjiData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    KanjiData.prototype.getBitsLength = function getBitsLength() {
+      return KanjiData.getBitsLength(this.data.length);
+    };
+    KanjiData.prototype.write = function(bitBuffer) {
+      let i;
+      for (i = 0; i < this.data.length; i++) {
+        let value = Utils.toSJIS(this.data[i]);
+        if (value >= 33088 && value <= 40956) {
+          value -= 33088;
+        } else if (value >= 57408 && value <= 60351) {
+          value -= 49472;
+        } else {
+          throw new Error(
+            "Invalid SJIS character: " + this.data[i] + "\nMake sure your charset is UTF-8"
+          );
+        }
+        value = (value >>> 8 & 255) * 192 + (value & 255);
+        bitBuffer.put(value, 13);
+      }
+    };
+    module.exports = KanjiData;
+  }
+});
+
+// node_modules/dijkstrajs/dijkstra.js
+var require_dijkstra = __commonJS({
+  "node_modules/dijkstrajs/dijkstra.js"(exports, module) {
+    "use strict";
+    var dijkstra = {
+      single_source_shortest_paths: function(graph, s, d) {
+        var predecessors = {};
+        var costs = {};
+        costs[s] = 0;
+        var open = dijkstra.PriorityQueue.make();
+        open.push(s, 0);
+        var closest, u, v, cost_of_s_to_u, adjacent_nodes, cost_of_e, cost_of_s_to_u_plus_cost_of_e, cost_of_s_to_v, first_visit;
+        while (!open.empty()) {
+          closest = open.pop();
+          u = closest.value;
+          cost_of_s_to_u = closest.cost;
+          adjacent_nodes = graph[u] || {};
+          for (v in adjacent_nodes) {
+            if (adjacent_nodes.hasOwnProperty(v)) {
+              cost_of_e = adjacent_nodes[v];
+              cost_of_s_to_u_plus_cost_of_e = cost_of_s_to_u + cost_of_e;
+              cost_of_s_to_v = costs[v];
+              first_visit = typeof costs[v] === "undefined";
+              if (first_visit || cost_of_s_to_v > cost_of_s_to_u_plus_cost_of_e) {
+                costs[v] = cost_of_s_to_u_plus_cost_of_e;
+                open.push(v, cost_of_s_to_u_plus_cost_of_e);
+                predecessors[v] = u;
+              }
+            }
+          }
+        }
+        if (typeof d !== "undefined" && typeof costs[d] === "undefined") {
+          var msg = ["Could not find a path from ", s, " to ", d, "."].join("");
+          throw new Error(msg);
+        }
+        return predecessors;
+      },
+      extract_shortest_path_from_predecessor_list: function(predecessors, d) {
+        var nodes = [];
+        var u = d;
+        var predecessor;
+        while (u) {
+          nodes.push(u);
+          predecessor = predecessors[u];
+          u = predecessors[u];
+        }
+        nodes.reverse();
+        return nodes;
+      },
+      find_path: function(graph, s, d) {
+        var predecessors = dijkstra.single_source_shortest_paths(graph, s, d);
+        return dijkstra.extract_shortest_path_from_predecessor_list(
+          predecessors,
+          d
+        );
+      },
+      /**
+       * A very naive priority queue implementation.
+       */
+      PriorityQueue: {
+        make: function(opts) {
+          var T = dijkstra.PriorityQueue, t = {}, key;
+          opts = opts || {};
+          for (key in T) {
+            if (T.hasOwnProperty(key)) {
+              t[key] = T[key];
+            }
+          }
+          t.queue = [];
+          t.sorter = opts.sorter || T.default_sorter;
+          return t;
+        },
+        default_sorter: function(a, b) {
+          return a.cost - b.cost;
+        },
+        /**
+         * Add a new item to the queue and ensure the highest priority element
+         * is at the front of the queue.
+         */
+        push: function(value, cost) {
+          var item = { value, cost };
+          this.queue.push(item);
+          this.queue.sort(this.sorter);
+        },
+        /**
+         * Return the highest priority element in the queue.
+         */
+        pop: function() {
+          return this.queue.shift();
+        },
+        empty: function() {
+          return this.queue.length === 0;
+        }
+      }
+    };
+    if (typeof module !== "undefined") {
+      module.exports = dijkstra;
+    }
+  }
+});
+
+// node_modules/qrcode/lib/core/segments.js
+var require_segments = __commonJS({
+  "node_modules/qrcode/lib/core/segments.js"(exports) {
+    var Mode = require_mode();
+    var NumericData = require_numeric_data();
+    var AlphanumericData = require_alphanumeric_data();
+    var ByteData = require_byte_data();
+    var KanjiData = require_kanji_data();
+    var Regex = require_regex();
+    var Utils = require_utils();
+    var dijkstra = require_dijkstra();
+    function getStringByteLength(str) {
+      return unescape(encodeURIComponent(str)).length;
+    }
+    function getSegments(regex, mode, str) {
+      const segments = [];
+      let result;
+      while ((result = regex.exec(str)) !== null) {
+        segments.push({
+          data: result[0],
+          index: result.index,
+          mode,
+          length: result[0].length
+        });
+      }
+      return segments;
+    }
+    function getSegmentsFromString(dataStr) {
+      const numSegs = getSegments(Regex.NUMERIC, Mode.NUMERIC, dataStr);
+      const alphaNumSegs = getSegments(Regex.ALPHANUMERIC, Mode.ALPHANUMERIC, dataStr);
+      let byteSegs;
+      let kanjiSegs;
+      if (Utils.isKanjiModeEnabled()) {
+        byteSegs = getSegments(Regex.BYTE, Mode.BYTE, dataStr);
+        kanjiSegs = getSegments(Regex.KANJI, Mode.KANJI, dataStr);
+      } else {
+        byteSegs = getSegments(Regex.BYTE_KANJI, Mode.BYTE, dataStr);
+        kanjiSegs = [];
+      }
+      const segs = numSegs.concat(alphaNumSegs, byteSegs, kanjiSegs);
+      return segs.sort(function(s1, s2) {
+        return s1.index - s2.index;
+      }).map(function(obj) {
+        return {
+          data: obj.data,
+          mode: obj.mode,
+          length: obj.length
+        };
+      });
+    }
+    function getSegmentBitsLength(length, mode) {
+      switch (mode) {
+        case Mode.NUMERIC:
+          return NumericData.getBitsLength(length);
+        case Mode.ALPHANUMERIC:
+          return AlphanumericData.getBitsLength(length);
+        case Mode.KANJI:
+          return KanjiData.getBitsLength(length);
+        case Mode.BYTE:
+          return ByteData.getBitsLength(length);
+      }
+    }
+    function mergeSegments(segs) {
+      return segs.reduce(function(acc, curr) {
+        const prevSeg = acc.length - 1 >= 0 ? acc[acc.length - 1] : null;
+        if (prevSeg && prevSeg.mode === curr.mode) {
+          acc[acc.length - 1].data += curr.data;
+          return acc;
+        }
+        acc.push(curr);
+        return acc;
+      }, []);
+    }
+    function buildNodes(segs) {
+      const nodes = [];
+      for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        switch (seg.mode) {
+          case Mode.NUMERIC:
+            nodes.push([
+              seg,
+              { data: seg.data, mode: Mode.ALPHANUMERIC, length: seg.length },
+              { data: seg.data, mode: Mode.BYTE, length: seg.length }
+            ]);
+            break;
+          case Mode.ALPHANUMERIC:
+            nodes.push([
+              seg,
+              { data: seg.data, mode: Mode.BYTE, length: seg.length }
+            ]);
+            break;
+          case Mode.KANJI:
+            nodes.push([
+              seg,
+              { data: seg.data, mode: Mode.BYTE, length: getStringByteLength(seg.data) }
+            ]);
+            break;
+          case Mode.BYTE:
+            nodes.push([
+              { data: seg.data, mode: Mode.BYTE, length: getStringByteLength(seg.data) }
+            ]);
+        }
+      }
+      return nodes;
+    }
+    function buildGraph(nodes, version) {
+      const table = {};
+      const graph = { start: {} };
+      let prevNodeIds = ["start"];
+      for (let i = 0; i < nodes.length; i++) {
+        const nodeGroup = nodes[i];
+        const currentNodeIds = [];
+        for (let j = 0; j < nodeGroup.length; j++) {
+          const node = nodeGroup[j];
+          const key = "" + i + j;
+          currentNodeIds.push(key);
+          table[key] = { node, lastCount: 0 };
+          graph[key] = {};
+          for (let n = 0; n < prevNodeIds.length; n++) {
+            const prevNodeId = prevNodeIds[n];
+            if (table[prevNodeId] && table[prevNodeId].node.mode === node.mode) {
+              graph[prevNodeId][key] = getSegmentBitsLength(table[prevNodeId].lastCount + node.length, node.mode) - getSegmentBitsLength(table[prevNodeId].lastCount, node.mode);
+              table[prevNodeId].lastCount += node.length;
+            } else {
+              if (table[prevNodeId]) table[prevNodeId].lastCount = node.length;
+              graph[prevNodeId][key] = getSegmentBitsLength(node.length, node.mode) + 4 + Mode.getCharCountIndicator(node.mode, version);
+            }
+          }
+        }
+        prevNodeIds = currentNodeIds;
+      }
+      for (let n = 0; n < prevNodeIds.length; n++) {
+        graph[prevNodeIds[n]].end = 0;
+      }
+      return { map: graph, table };
+    }
+    function buildSingleSegment(data, modesHint) {
+      let mode;
+      const bestMode = Mode.getBestModeForData(data);
+      mode = Mode.from(modesHint, bestMode);
+      if (mode !== Mode.BYTE && mode.bit < bestMode.bit) {
+        throw new Error('"' + data + '" cannot be encoded with mode ' + Mode.toString(mode) + ".\n Suggested mode is: " + Mode.toString(bestMode));
+      }
+      if (mode === Mode.KANJI && !Utils.isKanjiModeEnabled()) {
+        mode = Mode.BYTE;
+      }
+      switch (mode) {
+        case Mode.NUMERIC:
+          return new NumericData(data);
+        case Mode.ALPHANUMERIC:
+          return new AlphanumericData(data);
+        case Mode.KANJI:
+          return new KanjiData(data);
+        case Mode.BYTE:
+          return new ByteData(data);
+      }
+    }
+    exports.fromArray = function fromArray(array) {
+      return array.reduce(function(acc, seg) {
+        if (typeof seg === "string") {
+          acc.push(buildSingleSegment(seg, null));
+        } else if (seg.data) {
+          acc.push(buildSingleSegment(seg.data, seg.mode));
+        }
+        return acc;
+      }, []);
+    };
+    exports.fromString = function fromString(data, version) {
+      const segs = getSegmentsFromString(data, Utils.isKanjiModeEnabled());
+      const nodes = buildNodes(segs);
+      const graph = buildGraph(nodes, version);
+      const path = dijkstra.find_path(graph.map, "start", "end");
+      const optimizedSegs = [];
+      for (let i = 1; i < path.length - 1; i++) {
+        optimizedSegs.push(graph.table[path[i]].node);
+      }
+      return exports.fromArray(mergeSegments(optimizedSegs));
+    };
+    exports.rawSplit = function rawSplit(data) {
+      return exports.fromArray(
+        getSegmentsFromString(data, Utils.isKanjiModeEnabled())
+      );
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/qrcode.js
+var require_qrcode = __commonJS({
+  "node_modules/qrcode/lib/core/qrcode.js"(exports) {
+    var Utils = require_utils();
+    var ECLevel = require_error_correction_level();
+    var BitBuffer = require_bit_buffer();
+    var BitMatrix = require_bit_matrix();
+    var AlignmentPattern = require_alignment_pattern();
+    var FinderPattern = require_finder_pattern();
+    var MaskPattern = require_mask_pattern();
+    var ECCode = require_error_correction_code();
+    var ReedSolomonEncoder = require_reed_solomon_encoder();
+    var Version = require_version();
+    var FormatInfo = require_format_info();
+    var Mode = require_mode();
+    var Segments = require_segments();
+    function setupFinderPattern(matrix, version) {
+      const size = matrix.size;
+      const pos = FinderPattern.getPositions(version);
+      for (let i = 0; i < pos.length; i++) {
+        const row = pos[i][0];
+        const col = pos[i][1];
+        for (let r = -1; r <= 7; r++) {
+          if (row + r <= -1 || size <= row + r) continue;
+          for (let c = -1; c <= 7; c++) {
+            if (col + c <= -1 || size <= col + c) continue;
+            if (r >= 0 && r <= 6 && (c === 0 || c === 6) || c >= 0 && c <= 6 && (r === 0 || r === 6) || r >= 2 && r <= 4 && c >= 2 && c <= 4) {
+              matrix.set(row + r, col + c, true, true);
+            } else {
+              matrix.set(row + r, col + c, false, true);
+            }
+          }
+        }
+      }
+    }
+    function setupTimingPattern(matrix) {
+      const size = matrix.size;
+      for (let r = 8; r < size - 8; r++) {
+        const value = r % 2 === 0;
+        matrix.set(r, 6, value, true);
+        matrix.set(6, r, value, true);
+      }
+    }
+    function setupAlignmentPattern(matrix, version) {
+      const pos = AlignmentPattern.getPositions(version);
+      for (let i = 0; i < pos.length; i++) {
+        const row = pos[i][0];
+        const col = pos[i][1];
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            if (r === -2 || r === 2 || c === -2 || c === 2 || r === 0 && c === 0) {
+              matrix.set(row + r, col + c, true, true);
+            } else {
+              matrix.set(row + r, col + c, false, true);
+            }
+          }
+        }
+      }
+    }
+    function setupVersionInfo(matrix, version) {
+      const size = matrix.size;
+      const bits = Version.getEncodedBits(version);
+      let row, col, mod;
+      for (let i = 0; i < 18; i++) {
+        row = Math.floor(i / 3);
+        col = i % 3 + size - 8 - 3;
+        mod = (bits >> i & 1) === 1;
+        matrix.set(row, col, mod, true);
+        matrix.set(col, row, mod, true);
+      }
+    }
+    function setupFormatInfo(matrix, errorCorrectionLevel, maskPattern) {
+      const size = matrix.size;
+      const bits = FormatInfo.getEncodedBits(errorCorrectionLevel, maskPattern);
+      let i, mod;
+      for (i = 0; i < 15; i++) {
+        mod = (bits >> i & 1) === 1;
+        if (i < 6) {
+          matrix.set(i, 8, mod, true);
+        } else if (i < 8) {
+          matrix.set(i + 1, 8, mod, true);
+        } else {
+          matrix.set(size - 15 + i, 8, mod, true);
+        }
+        if (i < 8) {
+          matrix.set(8, size - i - 1, mod, true);
+        } else if (i < 9) {
+          matrix.set(8, 15 - i - 1 + 1, mod, true);
+        } else {
+          matrix.set(8, 15 - i - 1, mod, true);
+        }
+      }
+      matrix.set(size - 8, 8, 1, true);
+    }
+    function setupData(matrix, data) {
+      const size = matrix.size;
+      let inc = -1;
+      let row = size - 1;
+      let bitIndex = 7;
+      let byteIndex = 0;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        while (true) {
+          for (let c = 0; c < 2; c++) {
+            if (!matrix.isReserved(row, col - c)) {
+              let dark = false;
+              if (byteIndex < data.length) {
+                dark = (data[byteIndex] >>> bitIndex & 1) === 1;
+              }
+              matrix.set(row, col - c, dark);
+              bitIndex--;
+              if (bitIndex === -1) {
+                byteIndex++;
+                bitIndex = 7;
+              }
+            }
+          }
+          row += inc;
+          if (row < 0 || size <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    }
+    function createData(version, errorCorrectionLevel, segments) {
+      const buffer = new BitBuffer();
+      segments.forEach(function(data) {
+        buffer.put(data.mode.bit, 4);
+        buffer.put(data.getLength(), Mode.getCharCountIndicator(data.mode, version));
+        data.write(buffer);
+      });
+      const totalCodewords = Utils.getSymbolTotalCodewords(version);
+      const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel);
+      const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8;
+      if (buffer.getLengthInBits() + 4 <= dataTotalCodewordsBits) {
+        buffer.put(0, 4);
+      }
+      while (buffer.getLengthInBits() % 8 !== 0) {
+        buffer.putBit(0);
+      }
+      const remainingByte = (dataTotalCodewordsBits - buffer.getLengthInBits()) / 8;
+      for (let i = 0; i < remainingByte; i++) {
+        buffer.put(i % 2 ? 17 : 236, 8);
+      }
+      return createCodewords(buffer, version, errorCorrectionLevel);
+    }
+    function createCodewords(bitBuffer, version, errorCorrectionLevel) {
+      const totalCodewords = Utils.getSymbolTotalCodewords(version);
+      const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel);
+      const dataTotalCodewords = totalCodewords - ecTotalCodewords;
+      const ecTotalBlocks = ECCode.getBlocksCount(version, errorCorrectionLevel);
+      const blocksInGroup2 = totalCodewords % ecTotalBlocks;
+      const blocksInGroup1 = ecTotalBlocks - blocksInGroup2;
+      const totalCodewordsInGroup1 = Math.floor(totalCodewords / ecTotalBlocks);
+      const dataCodewordsInGroup1 = Math.floor(dataTotalCodewords / ecTotalBlocks);
+      const dataCodewordsInGroup2 = dataCodewordsInGroup1 + 1;
+      const ecCount = totalCodewordsInGroup1 - dataCodewordsInGroup1;
+      const rs = new ReedSolomonEncoder(ecCount);
+      let offset = 0;
+      const dcData = new Array(ecTotalBlocks);
+      const ecData = new Array(ecTotalBlocks);
+      let maxDataSize = 0;
+      const buffer = new Uint8Array(bitBuffer.buffer);
+      for (let b = 0; b < ecTotalBlocks; b++) {
+        const dataSize = b < blocksInGroup1 ? dataCodewordsInGroup1 : dataCodewordsInGroup2;
+        dcData[b] = buffer.slice(offset, offset + dataSize);
+        ecData[b] = rs.encode(dcData[b]);
+        offset += dataSize;
+        maxDataSize = Math.max(maxDataSize, dataSize);
+      }
+      const data = new Uint8Array(totalCodewords);
+      let index = 0;
+      let i, r;
+      for (i = 0; i < maxDataSize; i++) {
+        for (r = 0; r < ecTotalBlocks; r++) {
+          if (i < dcData[r].length) {
+            data[index++] = dcData[r][i];
+          }
+        }
+      }
+      for (i = 0; i < ecCount; i++) {
+        for (r = 0; r < ecTotalBlocks; r++) {
+          data[index++] = ecData[r][i];
+        }
+      }
+      return data;
+    }
+    function createSymbol(data, version, errorCorrectionLevel, maskPattern) {
+      let segments;
+      if (Array.isArray(data)) {
+        segments = Segments.fromArray(data);
+      } else if (typeof data === "string") {
+        let estimatedVersion = version;
+        if (!estimatedVersion) {
+          const rawSegments = Segments.rawSplit(data);
+          estimatedVersion = Version.getBestVersionForData(rawSegments, errorCorrectionLevel);
+        }
+        segments = Segments.fromString(data, estimatedVersion || 40);
+      } else {
+        throw new Error("Invalid data");
+      }
+      const bestVersion = Version.getBestVersionForData(segments, errorCorrectionLevel);
+      if (!bestVersion) {
+        throw new Error("The amount of data is too big to be stored in a QR Code");
+      }
+      if (!version) {
+        version = bestVersion;
+      } else if (version < bestVersion) {
+        throw new Error(
+          "\nThe chosen QR Code version cannot contain this amount of data.\nMinimum version required to store current data is: " + bestVersion + ".\n"
+        );
+      }
+      const dataBits = createData(version, errorCorrectionLevel, segments);
+      const moduleCount = Utils.getSymbolSize(version);
+      const modules = new BitMatrix(moduleCount);
+      setupFinderPattern(modules, version);
+      setupTimingPattern(modules);
+      setupAlignmentPattern(modules, version);
+      setupFormatInfo(modules, errorCorrectionLevel, 0);
+      if (version >= 7) {
+        setupVersionInfo(modules, version);
+      }
+      setupData(modules, dataBits);
+      if (isNaN(maskPattern)) {
+        maskPattern = MaskPattern.getBestMask(
+          modules,
+          setupFormatInfo.bind(null, modules, errorCorrectionLevel)
+        );
+      }
+      MaskPattern.applyMask(maskPattern, modules);
+      setupFormatInfo(modules, errorCorrectionLevel, maskPattern);
+      return {
+        modules,
+        version,
+        errorCorrectionLevel,
+        maskPattern,
+        segments
+      };
+    }
+    exports.create = function create(data, options) {
+      if (typeof data === "undefined" || data === "") {
+        throw new Error("No input text");
+      }
+      let errorCorrectionLevel = ECLevel.M;
+      let version;
+      let mask;
+      if (typeof options !== "undefined") {
+        errorCorrectionLevel = ECLevel.from(options.errorCorrectionLevel, ECLevel.M);
+        version = Version.from(options.version);
+        mask = MaskPattern.from(options.maskPattern);
+        if (options.toSJISFunc) {
+          Utils.setToSJISFunction(options.toSJISFunc);
+        }
+      }
+      return createSymbol(data, version, errorCorrectionLevel, mask);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/utils.js
+var require_utils2 = __commonJS({
+  "node_modules/qrcode/lib/renderer/utils.js"(exports) {
+    function hex2rgba(hex) {
+      if (typeof hex === "number") {
+        hex = hex.toString();
+      }
+      if (typeof hex !== "string") {
+        throw new Error("Color should be defined as hex string");
+      }
+      let hexCode = hex.slice().replace("#", "").split("");
+      if (hexCode.length < 3 || hexCode.length === 5 || hexCode.length > 8) {
+        throw new Error("Invalid hex color: " + hex);
+      }
+      if (hexCode.length === 3 || hexCode.length === 4) {
+        hexCode = Array.prototype.concat.apply([], hexCode.map(function(c) {
+          return [c, c];
+        }));
+      }
+      if (hexCode.length === 6) hexCode.push("F", "F");
+      const hexValue = parseInt(hexCode.join(""), 16);
+      return {
+        r: hexValue >> 24 & 255,
+        g: hexValue >> 16 & 255,
+        b: hexValue >> 8 & 255,
+        a: hexValue & 255,
+        hex: "#" + hexCode.slice(0, 6).join("")
+      };
+    }
+    exports.getOptions = function getOptions(options) {
+      if (!options) options = {};
+      if (!options.color) options.color = {};
+      const margin = typeof options.margin === "undefined" || options.margin === null || options.margin < 0 ? 4 : options.margin;
+      const width = options.width && options.width >= 21 ? options.width : void 0;
+      const scale = options.scale || 4;
+      return {
+        width,
+        scale: width ? 4 : scale,
+        margin,
+        color: {
+          dark: hex2rgba(options.color.dark || "#000000ff"),
+          light: hex2rgba(options.color.light || "#ffffffff")
+        },
+        type: options.type,
+        rendererOpts: options.rendererOpts || {}
+      };
+    };
+    exports.getScale = function getScale(qrSize, opts) {
+      return opts.width && opts.width >= qrSize + opts.margin * 2 ? opts.width / (qrSize + opts.margin * 2) : opts.scale;
+    };
+    exports.getImageWidth = function getImageWidth(qrSize, opts) {
+      const scale = exports.getScale(qrSize, opts);
+      return Math.floor((qrSize + opts.margin * 2) * scale);
+    };
+    exports.qrToImageData = function qrToImageData(imgData, qr, opts) {
+      const size = qr.modules.size;
+      const data = qr.modules.data;
+      const scale = exports.getScale(size, opts);
+      const symbolSize = Math.floor((size + opts.margin * 2) * scale);
+      const scaledMargin = opts.margin * scale;
+      const palette = [opts.color.light, opts.color.dark];
+      for (let i = 0; i < symbolSize; i++) {
+        for (let j = 0; j < symbolSize; j++) {
+          let posDst = (i * symbolSize + j) * 4;
+          let pxColor = opts.color.light;
+          if (i >= scaledMargin && j >= scaledMargin && i < symbolSize - scaledMargin && j < symbolSize - scaledMargin) {
+            const iSrc = Math.floor((i - scaledMargin) / scale);
+            const jSrc = Math.floor((j - scaledMargin) / scale);
+            pxColor = palette[data[iSrc * size + jSrc] ? 1 : 0];
+          }
+          imgData[posDst++] = pxColor.r;
+          imgData[posDst++] = pxColor.g;
+          imgData[posDst++] = pxColor.b;
+          imgData[posDst] = pxColor.a;
+        }
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/canvas.js
+var require_canvas = __commonJS({
+  "node_modules/qrcode/lib/renderer/canvas.js"(exports) {
+    var Utils = require_utils2();
+    function clearCanvas(ctx, canvas, size) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!canvas.style) canvas.style = {};
+      canvas.height = size;
+      canvas.width = size;
+      canvas.style.height = size + "px";
+      canvas.style.width = size + "px";
+    }
+    function getCanvasElement() {
+      try {
+        return document.createElement("canvas");
+      } catch (e) {
+        throw new Error("You need to specify a canvas element");
+      }
+    }
+    exports.render = function render(qrData, canvas, options) {
+      let opts = options;
+      let canvasEl = canvas;
+      if (typeof opts === "undefined" && (!canvas || !canvas.getContext)) {
+        opts = canvas;
+        canvas = void 0;
+      }
+      if (!canvas) {
+        canvasEl = getCanvasElement();
+      }
+      opts = Utils.getOptions(opts);
+      const size = Utils.getImageWidth(qrData.modules.size, opts);
+      const ctx = canvasEl.getContext("2d");
+      const image = ctx.createImageData(size, size);
+      Utils.qrToImageData(image.data, qrData, opts);
+      clearCanvas(ctx, canvasEl, size);
+      ctx.putImageData(image, 0, 0);
+      return canvasEl;
+    };
+    exports.renderToDataURL = function renderToDataURL(qrData, canvas, options) {
+      let opts = options;
+      if (typeof opts === "undefined" && (!canvas || !canvas.getContext)) {
+        opts = canvas;
+        canvas = void 0;
+      }
+      if (!opts) opts = {};
+      const canvasEl = exports.render(qrData, canvas, opts);
+      const type = opts.type || "image/png";
+      const rendererOpts = opts.rendererOpts || {};
+      return canvasEl.toDataURL(type, rendererOpts.quality);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/svg-tag.js
+var require_svg_tag = __commonJS({
+  "node_modules/qrcode/lib/renderer/svg-tag.js"(exports) {
+    var Utils = require_utils2();
+    function getColorAttrib(color, attrib) {
+      const alpha = color.a / 255;
+      const str = attrib + '="' + color.hex + '"';
+      return alpha < 1 ? str + " " + attrib + '-opacity="' + alpha.toFixed(2).slice(1) + '"' : str;
+    }
+    function svgCmd(cmd, x, y) {
+      let str = cmd + x;
+      if (typeof y !== "undefined") str += " " + y;
+      return str;
+    }
+    function qrToPath(data, size, margin) {
+      let path = "";
+      let moveBy = 0;
+      let newRow = false;
+      let lineLength = 0;
+      for (let i = 0; i < data.length; i++) {
+        const col = Math.floor(i % size);
+        const row = Math.floor(i / size);
+        if (!col && !newRow) newRow = true;
+        if (data[i]) {
+          lineLength++;
+          if (!(i > 0 && col > 0 && data[i - 1])) {
+            path += newRow ? svgCmd("M", col + margin, 0.5 + row + margin) : svgCmd("m", moveBy, 0);
+            moveBy = 0;
+            newRow = false;
+          }
+          if (!(col + 1 < size && data[i + 1])) {
+            path += svgCmd("h", lineLength);
+            lineLength = 0;
+          }
+        } else {
+          moveBy++;
+        }
+      }
+      return path;
+    }
+    exports.render = function render(qrData, options, cb) {
+      const opts = Utils.getOptions(options);
+      const size = qrData.modules.size;
+      const data = qrData.modules.data;
+      const qrcodesize = size + opts.margin * 2;
+      const bg = !opts.color.light.a ? "" : "<path " + getColorAttrib(opts.color.light, "fill") + ' d="M0 0h' + qrcodesize + "v" + qrcodesize + 'H0z"/>';
+      const path = "<path " + getColorAttrib(opts.color.dark, "stroke") + ' d="' + qrToPath(data, size, opts.margin) + '"/>';
+      const viewBox = 'viewBox="0 0 ' + qrcodesize + " " + qrcodesize + '"';
+      const width = !opts.width ? "" : 'width="' + opts.width + '" height="' + opts.width + '" ';
+      const svgTag = '<svg xmlns="http://www.w3.org/2000/svg" ' + width + viewBox + ' shape-rendering="crispEdges">' + bg + path + "</svg>\n";
+      if (typeof cb === "function") {
+        cb(null, svgTag);
+      }
+      return svgTag;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/browser.js
+var require_browser = __commonJS({
+  "node_modules/qrcode/lib/browser.js"(exports) {
+    var canPromise = require_can_promise();
+    var QRCode2 = require_qrcode();
+    var CanvasRenderer = require_canvas();
+    var SvgRenderer = require_svg_tag();
+    function renderCanvas(renderFunc, canvas, text, opts, cb) {
+      const args = [].slice.call(arguments, 1);
+      const argsNum = args.length;
+      const isLastArgCb = typeof args[argsNum - 1] === "function";
+      if (!isLastArgCb && !canPromise()) {
+        throw new Error("Callback required as last argument");
+      }
+      if (isLastArgCb) {
+        if (argsNum < 2) {
+          throw new Error("Too few arguments provided");
+        }
+        if (argsNum === 2) {
+          cb = text;
+          text = canvas;
+          canvas = opts = void 0;
+        } else if (argsNum === 3) {
+          if (canvas.getContext && typeof cb === "undefined") {
+            cb = opts;
+            opts = void 0;
+          } else {
+            cb = opts;
+            opts = text;
+            text = canvas;
+            canvas = void 0;
+          }
+        }
+      } else {
+        if (argsNum < 1) {
+          throw new Error("Too few arguments provided");
+        }
+        if (argsNum === 1) {
+          text = canvas;
+          canvas = opts = void 0;
+        } else if (argsNum === 2 && !canvas.getContext) {
+          opts = text;
+          text = canvas;
+          canvas = void 0;
+        }
+        return new Promise(function(resolve, reject) {
+          try {
+            const data = QRCode2.create(text, opts);
+            resolve(renderFunc(data, canvas, opts));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+      try {
+        const data = QRCode2.create(text, opts);
+        cb(null, renderFunc(data, canvas, opts));
+      } catch (e) {
+        cb(e);
+      }
+    }
+    exports.create = QRCode2.create;
+    exports.toCanvas = renderCanvas.bind(null, CanvasRenderer.render);
+    exports.toDataURL = renderCanvas.bind(null, CanvasRenderer.renderToDataURL);
+    exports.toString = renderCanvas.bind(null, function(data, _, opts) {
+      return SvgRenderer.render(data, opts);
+    });
+  }
+});
+
+// src/app.js
+var import_qrcode = __toESM(require_browser(), 1);
+
+// src/data.js
+var SITE = {
+  brand: "\u0645\u0646\u0651\u064A \u0644\u064A\u0643",
+  brandEn: "minnilek",
+  tagline: "\u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643\u060C \u0645\u062D\u0645\u064A\u0629 \u0628\u0628\u0627\u0633\u0648\u0631\u062F",
+  ownerWhatsApp: "201113644612",
+  ownerPhoneLabel: "0111 364 4612",
+  pay: { vodafone: "01113644612", instapay: "01113644612" }
+};
+var PACKAGES = [
+  {
+    id: "basic",
+    name: "\u0627\u0644\u0628\u0627\u0642\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629",
+    price: 200,
+    tag: "\u0644\u0644\u0628\u062F\u0627\u064A\u0629",
+    items: ["\u0642\u0627\u0644\u0628 \u062C\u0627\u0647\u0632 \u0645\u0646 \u0627\u062E\u062A\u064A\u0627\u0631\u0643", "\u0638\u0631\u0641 \u062A\u0641\u0627\u0639\u0644\u064A + \u0631\u0633\u0627\u0644\u0629", "\u0623\u0644\u0628\u0648\u0645 \u062D\u062A\u0649 5 \u0635\u0648\u0631", "\u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A \u0644\u0627\u064A\u0641", "\u0644\u064A\u0646\u0643 \u062E\u0627\u0635 \u0645\u062D\u0645\u064A \u0628\u0628\u0627\u0633\u0648\u0631\u062F"]
+  },
+  {
+    id: "plus",
+    name: "\u0627\u0644\u0628\u0627\u0642\u0629 \u0627\u0644\u0645\u0645\u064A\u0632\u0629",
+    price: 350,
+    tag: "\u0627\u0644\u0623\u0643\u062B\u0631 \u0637\u0644\u0628\u064B\u0627",
+    featured: true,
+    items: ["\u0643\u0644 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629", "\u0643\u0627\u0631\u062A \u062E\u062F\u0634 \u0644\u0644\u0645\u0641\u0627\u062C\u0623\u0629", "\u0643\u0631\u0648\u062A \u0648\u0639\u0648\u062F \u0645\u0643\u062A\u0648\u0628\u0629 \u0628\u0627\u0633\u0645\u0643", "\u0623\u063A\u0646\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u063A\u0644", "\u0643\u0648\u062F QR + \u0632\u0631\u0627\u0631 \u0645\u0634\u0627\u0631\u0643\u0629 \u0648\u0627\u062A\u0633\u0627\u0628", "\u062D\u062A\u0649 10 \u0635\u0648\u0631"]
+  },
+  {
+    id: "full",
+    name: "\u0627\u0644\u0628\u0627\u0642\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629",
+    price: 499,
+    tag: "\u0645\u062E\u0635\u0648\u0635",
+    items: ["\u0643\u0644 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u0645\u0645\u064A\u0632\u0629", "\u062A\u062E\u0635\u064A\u0635 \u0643\u0627\u0645\u0644 \u0644\u0644\u0623\u0644\u0648\u0627\u0646 \u0648\u0627\u0644\u0643\u0644\u0627\u0645", "\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0645\u0641\u062A\u0648\u062D\u0629 \u0644\u062D\u062F \u0645\u0627 \u062A\u0639\u062C\u0628\u0643", "\u062A\u0633\u0644\u064A\u0645 \u0633\u0631\u064A\u0639 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645", "\u062F\u0639\u0645 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 \u0644\u062D\u062F \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629"]
+  }
+];
+var THEMES = [
+  {
+    key: "love",
+    name: "\u062D\u0628 \u0648\u0631\u0648\u0645\u0627\u0646\u0633\u064A\u0629",
+    emoji: "\u2764\uFE0F",
+    mood: "\u062F\u0641\u0621 \u0648\u0642\u0644\u0648\u0628",
+    desc: "\u0623\u062D\u0645\u0631 \u062F\u0627\u0641\u0626 \u0648\u0642\u0644\u0648\u0628 \u0648\u0631\u0633\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0642\u0644\u0628\u060C \u0644\u0644\u0639\u064A\u062F \u0648\u0627\u0644\u0630\u0643\u0631\u0649 \u0648\u0623\u064A \u064A\u0648\u0645 \u0639\u0627\u064A\u0632 \u062A\u0642\u0648\u0644 \u0641\u064A\u0647 \u0628\u062D\u0628\u0643.",
+    vars: {
+      bg: "#1b0810",
+      bg2: "#3d0f22",
+      card: "#2a0c18",
+      ink: "#fff3f6",
+      muted: "#e6b9c7",
+      accent: "#ff5c8a",
+      accent2: "#ffd1dc",
+      gold: "#f0c26b",
+      env: "#8f1d3d",
+      flap: "#6d142e"
+    },
+    display: "Lalezar",
+    body: "Cairo",
+    seal: "\u2764",
+    surprise: "\u0642\u0644\u0628\u064A \u0628\u064A\u062A\u0643\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0639\u0627\u0643 \u0623\u062D\u0644\u0649 \u0645\u0646 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647 \u2764\uFE0F",
+    promises: ["\u0623\u0648\u0639\u062F\u0643 \u0623\u0643\u0648\u0646 \u0633\u0646\u062F\u0643 \u0641\u064A \u0643\u0644 \u062D\u0627\u062C\u0629", "\u0623\u0648\u0639\u062F\u0643 \u0623\u0636\u062D\u0651\u0643\u0643 \u062D\u062A\u0649 \u0641\u064A \u0623\u0635\u0639\u0628 \u064A\u0648\u0645", "\u0623\u0648\u0639\u062F\u0643 \u0623\u062D\u0627\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0628\u064A\u0646\u0627"],
+    sample: {
+      from: "\u0645\u062D\u0645\u0648\u062F",
+      to: "\u0646\u0648\u0631",
+      start: "2021-02-14",
+      message: "\u064A\u0627 \u0646\u0648\u0631\u060C \u0645\u0646 \u0623\u0648\u0644 \u064A\u0648\u0645 \u0634\u0641\u062A\u0643 \u0641\u064A\u0647 \u0648\u0623\u0646\u0627 \u062D\u0627\u0633\u0633 \u0625\u0646 \u0627\u0644\u062F\u0646\u064A\u0627 \u0628\u0642\u062A \u0623\u062D\u0644\u0649. \u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A\u0650 \u0623\u0642\u0631\u0628 \u0648\u0623\u062D\u0646\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0628\u0634\u0643\u0631 \u0631\u0628\u0646\u0627 \u0625\u0646\u0643 \u0641\u064A \u062D\u064A\u0627\u062A\u064A.",
+      song: { type: "youtube", value: "EgmXTmj62ic" },
+      art: [["\u{1F339}", "#ff8fb1"], ["\u{1F319}", "#ff5c8a"], ["\u2709", "#f0c26b"]]
+    }
+  },
+  {
+    key: "birthday",
+    name: "\u0639\u064A\u062F \u0645\u064A\u0644\u0627\u062F",
+    emoji: "\u{1F382}",
+    mood: "\u0628\u0647\u062C\u0629 \u0648\u0623\u0644\u0648\u0627\u0646",
+    desc: "\u0623\u0644\u0648\u0627\u0646 \u0645\u0628\u0647\u062C\u0629 \u0648\u0628\u0627\u0644\u0648\u0646\u0627\u062A \u0648\u0643\u0648\u0646\u0641\u064A\u062A\u064A\u060C \u0644\u064A\u0646\u0643 \u064A\u062A\u0628\u0639\u062A \u0644\u0635\u0627\u062D\u0628 \u0627\u0644\u0639\u064A\u062F \u0648\u062A\u0641\u0636\u0644 \u0636\u062D\u0643\u062A\u0647 \u0639\u0644\u064A\u0647.",
+    vars: {
+      bg: "#0e1030",
+      bg2: "#1c2260",
+      card: "#161a44",
+      ink: "#f4f6ff",
+      muted: "#b9c2f2",
+      accent: "#ffd166",
+      accent2: "#7be0ff",
+      gold: "#ffd166",
+      env: "#3b46a8",
+      flap: "#2a3384"
+    },
+    display: "Lalezar",
+    body: "Cairo",
+    seal: "\u{1F382}",
+    surprise: "\u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0623\u0633\u0639\u062F \u0648\u0627\u062D\u062F \u0641\u064A \u0627\u0644\u062F\u0646\u064A\u0627\u060C \u0648\u0627\u0644\u0639\u0642\u0628\u0627\u0644 \u0639\u0646\u062F \u0645\u064A\u0629 \u0633\u0646\u0629 \u{1F389}",
+    promises: ["\u0623\u0648\u0639\u062F\u0643 \u0646\u0639\u0645\u0644 \u064A\u0648\u0645 \u0645\u064A\u0644\u0627\u062F \u0645\u0627 \u064A\u062A\u0646\u0633\u064A\u0634", "\u0623\u0648\u0639\u062F\u0643 \u0623\u0641\u0636\u0644 \u0635\u0627\u062D\u0628\u0643 \u0641\u064A \u0643\u0644 \u0633\u0646\u0629 \u062C\u0627\u064A\u0629", "\u0623\u0648\u0639\u062F\u0643 \u0623\u062D\u0642\u0642 \u0645\u0639\u0627\u0643 \u062D\u0627\u062C\u0629 \u0645\u0646 \u0623\u062D\u0644\u0627\u0645\u0643"],
+    sample: {
+      from: "\u0623\u0635\u062D\u0627\u0628\u0643",
+      to: "\u0643\u0631\u064A\u0645",
+      start: "2020-03-21",
+      message: "\u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0637\u064A\u0628 \u064A\u0627 \u0643\u0631\u064A\u0645. \u0639\u0634\u0631\u0629 \u0627\u0644\u0633\u0646\u064A\u0646 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u0648\u0627 \u0643\u0627\u0646\u062A \u0623\u062D\u0644\u0649 \u0628\u0633\u0628\u0628\u0643\u060C \u0648\u0639\u0642\u0628\u0627\u0644 \u0645\u0627 \u0646\u0639\u062F\u0651 \u0633\u0648\u0627 \u0643\u062A\u064A\u0631 \u0623\u0648\u064A.",
+      song: { type: "none", value: "" },
+      art: [["\u{1F388}", "#ffd166"], ["\u{1F381}", "#7be0ff"], ["\u{1F389}", "#ff9f68"]]
+    }
+  },
+  {
+    key: "mom",
+    name: "\u0639\u064A\u062F \u0627\u0644\u0623\u0645",
+    emoji: "\u{1F337}",
+    mood: "\u062D\u0646\u064A\u0646 \u0648\u0648\u0631\u062F",
+    desc: "\u0648\u0631\u062F \u0648\u0643\u0644\u0627\u0645 \u062D\u0646\u064A\u0646 \u0648\u0623\u0644\u0648\u0627\u0646 \u0647\u0627\u062F\u064A\u0629\u060C \u0647\u062F\u064A\u0629 \u062A\u0642\u0648\u0644 \u0644\u0645\u0627\u0645\u062A\u0643 \u0627\u0644\u0644\u064A \u0645\u0634 \u0639\u0627\u0631\u0641 \u062A\u0642\u0648\u0644\u0647 \u0641\u064A \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646.",
+    vars: {
+      bg: "#2a1520",
+      bg2: "#4a2434",
+      card: "#331a26",
+      ink: "#fff5ef",
+      muted: "#e8c8bd",
+      accent: "#f28ca0",
+      accent2: "#ffd9c9",
+      gold: "#e9b872",
+      env: "#a84f63",
+      flap: "#8a3d50"
+    },
+    display: "Amiri",
+    body: "Cairo",
+    seal: "\u{1F337}",
+    surprise: "\u0623\u0646\u062A\u0650 \u0623\u062D\u0644\u0649 \u062D\u0627\u062C\u0629 \u062D\u0635\u0644\u062A\u0644\u064A\u060C \u0648\u0623\u0646\u0627 \u0627\u0644\u0644\u064A \u0645\u062D\u062A\u0627\u062C \u0623\u062F\u0639\u064A \u0644\u0643 \u0645\u0634 \u0623\u0646\u062A\u0650 \u{1F337}",
+    promises: ["\u0623\u0648\u0639\u062F\u0643 \u0623\u0632\u0648\u0631\u0643 \u0643\u0644 \u0623\u0633\u0628\u0648\u0639", "\u0623\u0648\u0639\u062F\u0643 \u0623\u0647\u062A\u0645 \u0628\u0635\u062D\u062A\u0643 \u0632\u064A \u0645\u0627 \u0647\u062A\u0645\u064A\u062A\u064A \u0628\u064A\u0627", "\u0623\u0648\u0639\u062F\u0643 \u0623\u0628\u0642\u0649 \u0627\u0644\u0627\u0628\u0646 \u0627\u0644\u0644\u064A \u062A\u062A\u0645\u0646\u064A\u0647"],
+    sample: {
+      from: "\u0627\u0628\u0646\u0643 \u0647\u0634\u0627\u0645",
+      to: "\u0623\u0645\u064A",
+      start: "2004-07-13",
+      message: "\u064A\u0627 \u0633\u062A \u0627\u0644\u0643\u0644\u060C \u0643\u0644 \u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629 \u0641\u064A\u0627 \u0647\u064A \u0645\u0646\u0643. \u062A\u0639\u0628\u062A\u064A \u0643\u062A\u064A\u0631 \u0648\u0633\u0643\u062A\u0651\u064A \u0623\u0643\u062A\u0631\u060C \u0648\u0623\u0646\u0627 \u0634\u0627\u064A\u0644 \u0644\u0643 \u0641\u064A \u0642\u0644\u0628\u064A \u062F\u0639\u0648\u0629 \u0641\u064A \u0643\u0644 \u0635\u0644\u0627\u0629.",
+      song: { type: "none", value: "" },
+      art: [["\u{1F337}", "#f28ca0"], ["\u2615", "#ffd9c9"], ["\u{1F54A}\uFE0F", "#e9b872"]]
+    }
+  },
+  {
+    key: "ramadan",
+    name: "\u0631\u0645\u0636\u0627\u0646 \u0648\u0627\u0644\u0639\u064A\u062F",
+    emoji: "\u{1F319}",
+    mood: "\u0646\u0648\u0631 \u0648\u0647\u062F\u0648\u0621",
+    desc: "\u0623\u062E\u0636\u0631 \u063A\u0627\u0645\u0642 \u0648\u0630\u0647\u0628\u064A \u0648\u0641\u0648\u0627\u0646\u064A\u0633\u060C \u0647\u062F\u064A\u0629 \u0631\u0645\u0636\u0627\u0646 \u0623\u0648 \u0627\u0644\u0639\u064A\u062F \u0628\u0623\u062C\u0648\u0627\u0621 \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0643\u0631\u064A\u0645.",
+    vars: {
+      bg: "#07130f",
+      bg2: "#0f2a21",
+      card: "#0c1f19",
+      ink: "#f2fbf6",
+      muted: "#a9c9b9",
+      accent: "#e9c46a",
+      accent2: "#8fd6b4",
+      gold: "#e9c46a",
+      env: "#12463a",
+      flap: "#0d3329"
+    },
+    display: "Amiri",
+    body: "Cairo",
+    seal: "\u{1F319}",
+    surprise: "\u0643\u0644 \u0639\u0627\u0645 \u0648\u0623\u0646\u062A \u0628\u062E\u064A\u0631\u060C \u0648\u0631\u0645\u0636\u0627\u0646\u0643 \u0646\u0648\u0631 \u0648\u0633\u0639\u0627\u062F\u0629 \u064A\u0627 \u063A\u0627\u0644\u064A \u{1F319}",
+    promises: ["\u0623\u0648\u0639\u062F\u0643 \u0646\u0641\u0637\u0631 \u0633\u0648\u0627 \u0643\u062A\u064A\u0631", "\u0623\u0648\u0639\u062F\u0643 \u0623\u0643\u0648\u0646 \u0645\u0639\u0627\u0643 \u0641\u064A \u0627\u0644\u0639\u064A\u062F \u0645\u0646 \u0627\u0644\u0635\u0628\u062D", "\u0623\u0648\u0639\u062F\u0643 \u0646\u062F\u0639\u064A \u0644\u0628\u0639\u0636 \u0643\u0644 \u064A\u0648\u0645"],
+    sample: {
+      from: "\u0623\u062E\u0648\u0643 \u0623\u062D\u0645\u062F",
+      to: "\u064A\u0648\u0633\u0641",
+      start: "2026-03-01",
+      message: "\u0643\u0644 \u0631\u0645\u0636\u0627\u0646 \u0648\u0623\u0646\u062A \u0623\u0642\u0631\u0628 \u0644\u0644\u0647 \u0648\u0623\u0642\u0631\u0628 \u0644\u064A\u0651. \u0639\u0633\u0649 \u0627\u0644\u0634\u0647\u0631 \u064A\u062C\u064A\u0628 \u0644\u0643 \u0643\u0644 \u0627\u0644\u0644\u064A \u0646\u0641\u0633\u0643 \u0641\u064A\u0647\u060C \u0648\u062A\u0641\u0636\u0644 \u062F\u0627\u064A\u0645\u064B\u0627 \u0645\u0628\u0633\u0648\u0637.",
+      song: { type: "none", value: "" },
+      art: [["\u{1F319}", "#e9c46a"], ["\u{1F3EE}", "#8fd6b4"], ["\u{1F54C}", "#e9c46a"]]
+    }
+  },
+  {
+    key: "engagement",
+    name: "\u062E\u0637\u0648\u0628\u0629 \u0648\u0632\u0648\u0627\u062C",
+    emoji: "\u{1F48D}",
+    mood: "\u0643\u0644\u0627\u0633\u064A\u0643 \u0648\u0630\u0647\u0628\u064A",
+    desc: "\u0623\u0644\u0648\u0627\u0646 \u0634\u0645\u0628\u0627\u0646\u064A\u0627 \u0648\u0630\u0647\u0628\u064A \u0648\u062E\u0637 \u0639\u0631\u0628\u064A \u0623\u0646\u064A\u0642\u060C \u0644\u062E\u0637\u0648\u0628\u0629 \u0623\u0648 \u0643\u062A\u0628 \u0643\u062A\u0627\u0628 \u0623\u0648 \u0630\u0643\u0631\u0649 \u062C\u0648\u0627\u0632.",
+    vars: {
+      bg: "#1a1410",
+      bg2: "#332619",
+      card: "#241b13",
+      ink: "#fff9ef",
+      muted: "#dcc6a5",
+      accent: "#e0b268",
+      accent2: "#f7e7c8",
+      gold: "#e0b268",
+      env: "#6d5330",
+      flap: "#54401f"
+    },
+    display: "Amiri",
+    body: "Cairo",
+    seal: "\u{1F48D}",
+    surprise: "\u0645\u0646 \u0623\u0648\u0644 \u064A\u0648\u0645\u060C \u0648\u0623\u0646\u0627 \u0639\u0627\u0631\u0641 \u0625\u0646 \u0627\u0644\u0628\u064A\u062A \u0628\u064A\u062A\u064A \u0647\u0648 \u0627\u0644\u0644\u064A \u0641\u064A\u0647 \u0623\u0646\u062A \u{1F48D}",
+    promises: ["\u0623\u0648\u0639\u062F\u0643 \u0628\u064A\u062A \u0641\u064A\u0647 \u062D\u0646\u064A\u0629 \u0642\u0628\u0644 \u0623\u064A \u062D\u0627\u062C\u0629", "\u0623\u0648\u0639\u062F\u0643 \u0646\u0643\u0628\u0631 \u0633\u0648\u0627 \u0648\u0646\u0641\u0636\u0644 \u0628\u0646\u0641\u0633 \u0627\u0644\u062D\u0628", "\u0623\u0648\u0639\u062F\u0643 \u0623\u0643\u0648\u0646 \u0631\u0641\u064A\u0642\u0643 \u0645\u0634 \u0628\u0633 \u062C\u0648\u0632\u0643"],
+    sample: {
+      from: "\u0645\u0635\u0637\u0641\u0649",
+      to: "\u0633\u0644\u0645\u0649",
+      start: "2025-06-12",
+      message: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0628\u062F\u0627\u064A\u0629 \u062D\u0643\u0627\u064A\u062A\u0646\u0627 \u0631\u0633\u0645\u064A\u064B\u0627. \u0634\u0643\u0631\u064B\u0627 \u0625\u0646\u0643 \u0648\u0627\u0641\u0642\u062A\u064A\u060C \u0648\u0634\u0643\u0631\u064B\u0627 \u0644\u0643\u0644 \u0627\u0644\u0644\u064A \u062C\u0627\u064A \u0628\u064A\u0646\u0627.",
+      song: { type: "none", value: "" },
+      art: [["\u{1F48D}", "#e0b268"], ["\u{1F942}", "#f7e7c8"], ["\u{1F90D}", "#e0b268"]]
+    }
+  },
+  {
+    key: "newyear",
+    name: "\u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629",
+    emoji: "\u2728",
+    mood: "\u0644\u064A\u0644 \u0648\u0646\u062C\u0648\u0645",
+    desc: "\u0643\u062D\u0644\u064A \u063A\u0627\u0645\u0642 \u0648\u0630\u0647\u0628\u064A \u0648\u0646\u062C\u0648\u0645\u060C \u0644\u062A\u0642\u0648\u0644 \u0644\u062D\u062F \u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0645\u0639\u0627\u064A\u0627 \u0641\u064A \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629.",
+    vars: {
+      bg: "#070b1a",
+      bg2: "#121c3d",
+      card: "#0d1430",
+      ink: "#f5f7ff",
+      muted: "#b4bede",
+      accent: "#ffd166",
+      accent2: "#9db4ff",
+      gold: "#ffd166",
+      env: "#22305e",
+      flap: "#182349"
+    },
+    display: "Lalezar",
+    body: "Cairo",
+    seal: "\u2728",
+    surprise: "\u0643\u0644 \u0633\u0646\u0629 \u0648\u0623\u0646\u062A \u0623\u0648\u0644 \u062D\u062F \u0623\u0641\u0643\u0631 \u0641\u064A\u0647 \u0648\u0623\u0648\u0644 \u062D\u062F \u0628\u0634\u062A\u0627\u0642 \u0644\u0647 \u2728",
+    promises: ["\u0623\u0648\u0639\u062F\u0643 \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062C\u0627\u064A\u0629 \u0623\u062D\u0644\u0649", "\u0623\u0648\u0639\u062F\u0643 \u0645\u0646\u0633\u064A\u0628\u0634 \u0628\u0639\u0636", "\u0623\u0648\u0639\u062F\u0643 \u0646\u062D\u0642\u0642 \u062D\u0627\u062C\u0629 \u0643\u0646\u0627 \u062E\u0627\u064A\u0641\u064A\u0646 \u0645\u0646\u0647\u0627"],
+    sample: {
+      from: "\u0633\u0627\u0631\u0629",
+      to: "\u0645\u0646\u0629",
+      start: "2022-01-01",
+      message: "\u0633\u0646\u0629 \u062C\u062F\u064A\u062F\u0629 \u0648\u0628\u062F\u0627\u064A\u0629 \u062C\u062F\u064A\u062F\u0629\u060C \u0648\u0623\u0646\u0627 \u0639\u0627\u064A\u0632\u0629 \u0627\u0644\u0633\u0646\u0629 \u062F\u064A \u062A\u0643\u0648\u0646 \u0644\u064A\u0643\u064A \u0641\u064A\u0647\u0627 \u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629 \u0643\u0644 \u0634\u0647\u0631.",
+      song: { type: "none", value: "" },
+      art: [["\u2728", "#ffd166"], ["\u{1F386}", "#9db4ff"], ["\u{1F31F}", "#ffd166"]]
+    }
+  }
+];
+var themeByKey = (k) => THEMES.find((t) => t.key === k) || THEMES[0];
+
+// src/ui.js
+var esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var BASE_CSS = `.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;border:1px solid}
+.pill.wait{background:#fff6e2;color:#8a5b00;border-color:#f2dca6}
+.pill.ok{background:#eaf7ef;color:#1c6b3f;border-color:#c5e8d3}
+.pill.bad{background:#fdecef;color:#9b1236;border-color:#f6c9d4}
+.kicker{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--rose);text-transform:uppercase}
+.track{display:flex;gap:8px;margin-top:16px}
+.track .stp{flex:1;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#b39aa7;background:#faf3ef;border-radius:12px;padding:9px 10px}
+.track .stp span{width:20px;height:20px;border-radius:999px;background:#e7d6cf;color:#fff;display:grid;place-items:center;font-size:12px}
+.track .stp.on{color:var(--rose-deep);background:#fdeef3}
+.track .stp.on span{background:var(--rose)}
+.olist{display:grid;gap:10px}
+.orow{display:grid;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.orow:hover{border-color:var(--rose)}
+.proofimg{width:100%;max-width:520px;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow)}
+
 :root{
   --ink:#2b1622; --ink-soft:#5d4150; --cream:#fff9f5; --paper:#fffdfb;
   --rose:#d6336c; --rose-deep:#a3214f; --plum:#3a1c30; --gold:#c9a227; --line:#efdfd7;
@@ -115,34 +2460,52 @@ textarea{min-height:110px;resize:vertical}
 .alert.err{background:#fdecef;color:#9b1236;border:1px solid #f6c9d4}
 .alert.ok{background:#eaf7ef;color:#1c6b3f;border:1px solid #c5e8d3}
 .hidden{display:none!important}
-`;function Y({title:t,desc:e=b.tagline,body:r,head:n="",cls:o=""}){return`<!doctype html><html lang="ar" dir="rtl"><head>
+`;
+function layout({ title, desc = SITE.tagline, body, head = "", cls = "" }) {
+  return `<!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${p(t)}</title><meta name="description" content="${p(e)}">
-<meta property="og:title" content="${p(t)}"><meta property="og:description" content="${p(e)}">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<style>${ln}</style>${n}
-</head><body class="${o}">
+<style>${BASE_CSS}</style>${head}
+</head><body class="${cls}">
 <header class="site"><div class="wrap bar">
-  <a class="logo" href="/"><span class="mark">\u2709</span>${p(b.brand)}</a>
+  <a class="logo" href="/"><span class="mark">\u2709</span>${esc(SITE.brand)}</a>
   <nav><a href="/demo">\u0627\u0644\u0642\u0648\u0627\u0644\u0628</a><a href="/#packages">\u0627\u0644\u0628\u0627\u0642\u0627\u062A</a><a href="/new">\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u0629</a><a href="/new-order">\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u0629</a></nav>
   <a class="btn sm cta" href="/new-order">\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u062A\u0643</a>
 </div></header>
-${r}
+${body}
 <footer class="site"><div class="wrap cols">
-  <div><div class="logo" style="color:#fff"><span class="mark">\u2709</span>${p(b.brand)}</div>
+  <div><div class="logo" style="color:#fff"><span class="mark">\u2709</span>${esc(SITE.brand)}</div>
     <p class="small" style="margin-top:10px">\u0647\u062F\u0627\u064A\u0627 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643 \u0645\u062D\u0645\u064A \u0628\u0628\u0627\u0633\u0648\u0631\u062F: \u0638\u0631\u0641\u060C \u0631\u0633\u0627\u0644\u0629\u060C \u0635\u0648\u0631\u060C \u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A\u060C \u0643\u0627\u0631\u062A \u062E\u062F\u0634 \u0648\u0648\u0639\u0648\u062F. \u062A\u0635\u0646\u0639\u0647\u0627 \u0641\u064A \u062F\u0642\u0627\u064A\u0642 \u0648\u062A\u0628\u0639\u062A \u0627\u0644\u0644\u064A\u0646\u0643.</p></div>
   <div><b>\u0631\u0648\u0627\u0628\u0637</b><p class="small"><a href="/demo">\u0645\u0639\u0631\u0636 \u0627\u0644\u0642\u0648\u0627\u0644\u0628</a><br><a href="/new">\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u0629</a><br><a href="/new-order">\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u0629</a></p></div>
-  <div><b>\u062A\u0648\u0627\u0635\u0644</b><p class="small"><a href="https://wa.me/${b.ownerWhatsApp}" target="_blank" rel="noopener">\u0648\u0627\u062A\u0633\u0627\u0628</a><br>\u0627\u0644\u062F\u0641\u0639: \u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 / \u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A</p></div>
-</div><div class="wrap small" style="margin-top:22px;opacity:.75">\xA9 ${new Date().getFullYear()} ${p(b.brand)} \xB7 \u0643\u0644 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629</div></footer>
-</body></html>`}function Wt(){let t=he.map(n=>`
-    <div class="price${n.featured?" featured":""}">
-      ${n.featured?`<span class="badge">${p(n.tag)}</span>`:`<span class="tag">${p(n.tag)}</span>`}
-      <h3>${p(n.name)}</h3>
-      <div class="amt">${n.price}<small> \u062C.\u0645</small></div>
-      <ul>${n.items.map(o=>`<li>${p(o)}</li>`).join("")}</ul>
-      <a class="btn${n.featured?"":" ghost"} block" href="/new-order?package=${n.id}">\u0627\u0637\u0644\u0628 ${p(n.name)}</a>
-    </div>`).join(""),e=[["\u2709","\u0638\u0631\u0641 \u0628\u064A\u062A\u0641\u062A\u062D","\u062E\u062A\u0645 \u0634\u0645\u0639 \u0648\u062A\u0641\u0627\u0639\u0644 \u0628\u0633\u064A\u0637\u060C \u0623\u0648\u0644 \u0645\u0627 \u0627\u0644\u0645\u0633\u062A\u0644\u0645 \u064A\u0641\u062A\u062D \u0627\u0644\u0644\u064A\u0646\u0643 \u064A\u0634\u0648\u0641 \u0638\u0631\u0641 \u0645\u0642\u0641\u0648\u0644 \u0648\u0645\u0633\u062A\u0646\u064A."],["\u{1F512}","\u0628\u0627\u0633\u0648\u0631\u062F \u0644\u0644\u0647\u062F\u064A\u0629","\u0627\u0644\u0644\u064A\u0646\u0643 \u0644\u0648\u062D\u062F\u0647 \u0645\u0634 \u0643\u0641\u0627\u064A\u0629. \u062A\u062D\u062F\u062F \u0628\u0627\u0633\u0648\u0631\u062F \u0648\u062A\u0642\u0648\u0644\u0647 \u0644\u0644\u0645\u0633\u062A\u0644\u0645\u060C \u0648\u0627\u0644\u0647\u062F\u064A\u0629 \u0645\u0634 \u0647\u062A\u0641\u062A\u062D \u0645\u0646 \u063A\u064A\u0631\u0647."],["\u{1F5BC}\uFE0F","\u0623\u0644\u0628\u0648\u0645 \u0634\u0631\u064A\u0637 \u0641\u064A\u0644\u0645","\u0635\u0648\u0631\u0643\u0645 \u0628\u062A\u0631\u062A\u064A\u0628\u0647\u0627 \u0641\u064A \u0634\u0631\u064A\u0637 \u0641\u064A\u0644\u0645 \u0628\u064A\u062A\u062D\u0631\u0643 \u0628\u0627\u0644\u0644\u0645\u0633\u060C \u0643\u0644 \u0635\u0648\u0631\u0629 \u0628\u062D\u0643\u0627\u064A\u062A\u0647\u0627."],["\u23F3","\u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A \u0644\u0627\u064A\u0641","\u0633\u0646\u064A\u0646 \u0648\u0634\u0647\u0648\u0631 \u0648\u0623\u064A\u0627\u0645 \u0648\u0633\u0627\u0639\u0627\u062A \u0648\u062F\u0642\u0627\u064A\u0642 \u0648\u062B\u0648\u0627\u0646\u064A \u0645\u0646 \u064A\u0648\u0645 \u0645\u0627 \u0628\u062F\u0623\u062A \u0627\u0644\u062D\u0643\u0627\u064A\u0629\u060C \u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u062D\u0638\u0629 \u0628\u0644\u062D\u0638\u0629."],["\u{1F39F}\uFE0F","\u0643\u0627\u0631\u062A \u062E\u062F\u0634","\u0627\u0644\u0645\u0633\u062A\u0644\u0645 \u064A\u062E\u062F\u0634 \u0628\u0625\u0635\u0628\u0639\u0647 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u064A\u0637\u0644\u0639 \u0644\u0647 \u0643\u0644\u0627\u0645 \u0645\u062E\u0641\u064A \u0643\u062A\u0628\u062A\u0647\u0648\u0644\u0647."],["\u{1F3B5}","\u0623\u063A\u0646\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u063A\u0644","\u0644\u064A\u0646\u0643 \u064A\u0648\u062A\u064A\u0648\u0628 \u0623\u0648 \u0645\u0644\u0641 \u0635\u0648\u062A\u064A\u060C \u064A\u0634\u062A\u063A\u0644 \u062C\u0648\u0647 \u0627\u0644\u0647\u062F\u064A\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u0637\u0644\u0639 \u0645\u0646\u0647\u0627."]].map(([n,o,i])=>`<div class="card"><div class="ico">${n}</div><h3>${o}</h3><p>${i}</p></div>`).join(""),r=$.slice(0,3).map(n=>Qt(n)).join("");return Y({title:`${b.brand} \xB7 \u0647\u062F\u0627\u064A\u0627 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643`,desc:"\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643 \u0645\u062D\u0645\u064A \u0628\u0628\u0627\u0633\u0648\u0631\u062F: \u0638\u0631\u0641 \u0648\u0631\u0633\u0627\u0644\u0629 \u0648\u0635\u0648\u0631 \u0648\u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A \u0648\u0643\u0627\u0631\u062A \u062E\u062F\u0634 \u0648\u0623\u063A\u0646\u064A\u0629. \u0642\u0648\u0627\u0644\u0628 \u0639\u0631\u0628\u064A\u0629 \u062C\u0627\u0647\u0632\u0629.",body:`
+  <div><b>\u062A\u0648\u0627\u0635\u0644</b><p class="small"><a href="https://wa.me/${SITE.ownerWhatsApp}" target="_blank" rel="noopener">\u0648\u0627\u062A\u0633\u0627\u0628</a><br>\u0627\u0644\u062F\u0641\u0639: \u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 / \u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A</p></div>
+</div><div class="wrap small" style="margin-top:22px;opacity:.75">\xA9 ${(/* @__PURE__ */ new Date()).getFullYear()} ${esc(SITE.brand)} \xB7 \u0643\u0644 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629</div></footer>
+</body></html>`;
+}
+function homePage() {
+  const pkgs = PACKAGES.map((p) => `
+    <div class="price${p.featured ? " featured" : ""}">
+      ${p.featured ? `<span class="badge">${esc(p.tag)}</span>` : `<span class="tag">${esc(p.tag)}</span>`}
+      <h3>${esc(p.name)}</h3>
+      <div class="amt">${p.price}<small> \u062C.\u0645</small></div>
+      <ul>${p.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+      <a class="btn${p.featured ? "" : " ghost"} block" href="/new-order?package=${p.id}">\u0627\u0637\u0644\u0628 ${esc(p.name)}</a>
+    </div>`).join("");
+  const feats = [
+    ["\u2709", "\u0638\u0631\u0641 \u0628\u064A\u062A\u0641\u062A\u062D", "\u062E\u062A\u0645 \u0634\u0645\u0639 \u0648\u062A\u0641\u0627\u0639\u0644 \u0628\u0633\u064A\u0637\u060C \u0623\u0648\u0644 \u0645\u0627 \u0627\u0644\u0645\u0633\u062A\u0644\u0645 \u064A\u0641\u062A\u062D \u0627\u0644\u0644\u064A\u0646\u0643 \u064A\u0634\u0648\u0641 \u0638\u0631\u0641 \u0645\u0642\u0641\u0648\u0644 \u0648\u0645\u0633\u062A\u0646\u064A."],
+    ["\u{1F512}", "\u0628\u0627\u0633\u0648\u0631\u062F \u0644\u0644\u0647\u062F\u064A\u0629", "\u0627\u0644\u0644\u064A\u0646\u0643 \u0644\u0648\u062D\u062F\u0647 \u0645\u0634 \u0643\u0641\u0627\u064A\u0629. \u062A\u062D\u062F\u062F \u0628\u0627\u0633\u0648\u0631\u062F \u0648\u062A\u0642\u0648\u0644\u0647 \u0644\u0644\u0645\u0633\u062A\u0644\u0645\u060C \u0648\u0627\u0644\u0647\u062F\u064A\u0629 \u0645\u0634 \u0647\u062A\u0641\u062A\u062D \u0645\u0646 \u063A\u064A\u0631\u0647."],
+    ["\u{1F5BC}\uFE0F", "\u0623\u0644\u0628\u0648\u0645 \u0634\u0631\u064A\u0637 \u0641\u064A\u0644\u0645", "\u0635\u0648\u0631\u0643\u0645 \u0628\u062A\u0631\u062A\u064A\u0628\u0647\u0627 \u0641\u064A \u0634\u0631\u064A\u0637 \u0641\u064A\u0644\u0645 \u0628\u064A\u062A\u062D\u0631\u0643 \u0628\u0627\u0644\u0644\u0645\u0633\u060C \u0643\u0644 \u0635\u0648\u0631\u0629 \u0628\u062D\u0643\u0627\u064A\u062A\u0647\u0627."],
+    ["\u23F3", "\u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A \u0644\u0627\u064A\u0641", "\u0633\u0646\u064A\u0646 \u0648\u0634\u0647\u0648\u0631 \u0648\u0623\u064A\u0627\u0645 \u0648\u0633\u0627\u0639\u0627\u062A \u0648\u062F\u0642\u0627\u064A\u0642 \u0648\u062B\u0648\u0627\u0646\u064A \u0645\u0646 \u064A\u0648\u0645 \u0645\u0627 \u0628\u062F\u0623\u062A \u0627\u0644\u062D\u0643\u0627\u064A\u0629\u060C \u0628\u064A\u062A\u062D\u0631\u0643 \u0644\u062D\u0638\u0629 \u0628\u0644\u062D\u0638\u0629."],
+    ["\u{1F39F}\uFE0F", "\u0643\u0627\u0631\u062A \u062E\u062F\u0634", "\u0627\u0644\u0645\u0633\u062A\u0644\u0645 \u064A\u062E\u062F\u0634 \u0628\u0625\u0635\u0628\u0639\u0647 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u064A\u0637\u0644\u0639 \u0644\u0647 \u0643\u0644\u0627\u0645 \u0645\u062E\u0641\u064A \u0643\u062A\u0628\u062A\u0647\u0648\u0644\u0647."],
+    ["\u{1F3B5}", "\u0623\u063A\u0646\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u063A\u0644", "\u0644\u064A\u0646\u0643 \u064A\u0648\u062A\u064A\u0648\u0628 \u0623\u0648 \u0645\u0644\u0641 \u0635\u0648\u062A\u064A\u060C \u064A\u0634\u062A\u063A\u0644 \u062C\u0648\u0647 \u0627\u0644\u0647\u062F\u064A\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u0637\u0644\u0639 \u0645\u0646\u0647\u0627."]
+  ].map(([i, t, d]) => `<div class="card"><div class="ico">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join("");
+  const tplStrip = THEMES.slice(0, 3).map((t) => tplCard(t)).join("");
+  return layout({
+    title: `${SITE.brand} \xB7 \u0647\u062F\u0627\u064A\u0627 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643`,
+    desc: "\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643 \u0645\u062D\u0645\u064A \u0628\u0628\u0627\u0633\u0648\u0631\u062F: \u0638\u0631\u0641 \u0648\u0631\u0633\u0627\u0644\u0629 \u0648\u0635\u0648\u0631 \u0648\u0639\u062F\u0651\u0627\u062F \u0630\u0643\u0631\u064A\u0627\u062A \u0648\u0643\u0627\u0631\u062A \u062E\u062F\u0634 \u0648\u0623\u063A\u0646\u064A\u0629. \u0642\u0648\u0627\u0644\u0628 \u0639\u0631\u0628\u064A\u0629 \u062C\u0627\u0647\u0632\u0629.",
+    body: `
 <section class="hero"><div class="wrap grid">
   <div>
     <span class="tag">\u{1F49D} \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u062A\u0641\u0636\u0644 \u0645\u0639\u0627\u0647 \u0644\u0644\u0623\u0628\u062F</span>
@@ -151,13 +2514,13 @@ ${r}
     <div class="actions"><a class="btn" href="/new">\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u062A\u0643 \u062F\u0644\u0648\u0642\u062A\u064A</a><a class="btn ghost" href="/demo">\u0634\u0648\u0641 \u0627\u0644\u0642\u0648\u0627\u0644\u0628</a></div>
     <p class="note">\u0645\u062C\u0627\u0646\u064A \u062A\u062C\u0631\u0628 \u0648\u062A\u0634\u0648\u0641 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \xB7 \u0627\u0644\u0628\u0627\u0642\u0627\u062A \u0645\u0646 200 \u062C \xB7 \u0627\u0644\u062F\u0641\u0639 \u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 \u0623\u0648 \u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A</p>
   </div>
-  <div>${cn()}</div>
+  <div>${heroArt()}</div>
 </div></section>
 
 <section class="tight"><div class="wrap">
   <h2 class="center">\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u062C\u0648\u0647 \u0627\u0644\u0647\u062F\u064A\u0629\u061F</h2>
   <p class="center" style="color:var(--ink-soft);max-width:56ch;margin:0 auto 26px">\u0643\u0644 \u062D\u0627\u062C\u0629 \u062A\u062D\u062A \u062F\u064A \u0641\u064A \u0635\u0641\u062D\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0628\u062A\u0641\u062A\u062D \u0628\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F\u060C \u0648\u0645\u0635\u0645\u0645\u0629 \u0644\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0642\u0628\u0644 \u0623\u064A \u062D\u0627\u062C\u0629.</p>
-  <div class="cards g3">${e}</div>
+  <div class="cards g3">${feats}</div>
 </div></section>
 
 <section><div class="wrap">
@@ -172,12 +2535,12 @@ ${r}
 <section id="packages"><div class="wrap">
   <h2 class="center">\u0627\u0644\u0628\u0627\u0642\u0627\u062A</h2>
   <p class="center" style="color:var(--ink-soft);margin:0 auto 26px">\u062A\u0642\u062F\u0631 \u062A\u0639\u0645\u0644 \u0647\u062F\u064A\u062A\u0643 \u0628\u0646\u0641\u0633\u0643 \u0645\u062C\u0627\u0646\u064B\u0627 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639\u060C \u0648\u0627\u0644\u0628\u0627\u0642\u0627\u062A \u062F\u064A \u0644\u0648 \u0639\u0627\u064A\u0632\u0646\u0627 \u0646\u062C\u0647\u0632\u0647\u0627 \u0644\u0643 \u0628\u0627\u0644\u0643\u0627\u0645\u0644.</p>
-  <div class="cards g3">${t}</div>
+  <div class="cards g3">${pkgs}</div>
 </div></section>
 
 <section class="tight"><div class="wrap">
   <h2 class="center">\u0645\u0646 \u0627\u0644\u0642\u0648\u0627\u0644\u0628</h2>
-  <div class="gallery" style="margin-top:22px">${r}</div>
+  <div class="gallery" style="margin-top:22px">${tplStrip}</div>
   <p class="center" style="margin-top:20px"><a class="btn ghost" href="/demo">\u0634\u0648\u0641 \u0643\u0644 \u0627\u0644\u0642\u0648\u0627\u0644\u0628 \u0648\u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0627\u062A</a></p>
 </div></section>
 
@@ -193,7 +2556,11 @@ ${r}
   <h2>\u062C\u0627\u0647\u0632 \u062A\u0639\u0645\u0644 \u0647\u062F\u064A\u0629 \u062A\u0641\u0636\u0644 \u0645\u0639\u0627\u0647\u061F</h2>
   <p style="color:var(--ink-soft)">\u062F\u0642\u064A\u0642\u062A\u064A\u0646 \u0648\u062A\u0643\u0648\u0646 \u062C\u0627\u0647\u0632\u0629.</p>
   <a class="btn" href="/new">\u0627\u0628\u062F\u0623 \u0627\u0644\u0647\u062F\u064A\u0629</a>
-</div></section>`})}function cn(){return`<div style="position:relative;background:linear-gradient(150deg,#3a1c30,#7a2447 60%,#d6336c);border-radius:28px;padding:26px;box-shadow:0 30px 60px -34px rgba(58,28,48,.9);overflow:hidden">
+</div></section>`
+  });
+}
+function heroArt() {
+  return `<div style="position:relative;background:linear-gradient(150deg,#3a1c30,#7a2447 60%,#d6336c);border-radius:28px;padding:26px;box-shadow:0 30px 60px -34px rgba(58,28,48,.9);overflow:hidden">
     <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 80% 15%,rgba(255,255,255,.35) 0 2px,transparent 3px),radial-gradient(circle at 30% 70%,rgba(255,255,255,.25) 0 2px,transparent 3px)"></div>
     <div style="background:#fff9f5;border-radius:18px;padding:18px 18px 22px;position:relative;box-shadow:0 18px 30px -20px rgba(0,0,0,.5)">
       <div style="font-size:13px;color:#8a6b78;letter-spacing:.5px">\u0625\u0644\u0649 \u0646\u0648\u0631</div>
@@ -206,74 +2573,42 @@ ${r}
       <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:13px;color:#8a6b78">\u23F3 5 \u0633\u0646\u064A\u0646 \xB7 4 \u0634\u0647\u0648\u0631 \xB7 12 \u064A\u0648\u0645</div>
     </div>
     <div style="position:absolute;top:14px;inset-inline-end:14px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#e0b75a,#c9a227);display:grid;place-items:center;font-size:22px;box-shadow:0 10px 20px -10px rgba(0,0,0,.6)">\u2764</div>
-  </div>`}function Qt(t){return`<a class="tpl" href="/demo/${t.key}">
+  </div>`;
+}
+function tplCard(t) {
+  return `<a class="tpl" href="/demo/${t.key}">
     <div class="art" style="background:linear-gradient(150deg,${t.vars.bg},${t.vars.bg2} 60%,${t.vars.accent})">
       <div class="dots"></div><div class="em">${t.emoji}</div>
     </div>
-    <div class="meta"><h3>${p(t.name)}</h3><p>${p(t.mood)} \xB7 ${p(t.desc.split("\u060C")[0])}</p>
-    <span class="btn sm ghost">\u0634\u0648\u0641 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629</span></div></a>`}function Xt(){return Y({title:`\u0627\u0644\u0642\u0648\u0627\u0644\u0628 \xB7 ${b.brand}`,desc:"\u0642\u0648\u0627\u0644\u0628 \u0647\u062F\u0627\u064A\u0627 \u0631\u0642\u0645\u064A\u0629 \u062C\u0627\u0647\u0632\u0629: \u062D\u0628\u060C \u0639\u064A\u062F \u0645\u064A\u0644\u0627\u062F\u060C \u0639\u064A\u062F \u0627\u0644\u0623\u0645\u060C \u0631\u0645\u0636\u0627\u0646 \u0648\u0627\u0644\u0639\u064A\u062F\u060C \u062E\u0637\u0648\u0628\u0629\u060C \u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629. \u0643\u0644 \u0642\u0627\u0644\u0628 \u0628\u0645\u0639\u0627\u064A\u0646\u0629 \u0643\u0627\u0645\u0644\u0629.",body:`<section class="tight"><div class="wrap">
+    <div class="meta"><h3>${esc(t.name)}</h3><p>${esc(t.mood)} \xB7 ${esc(t.desc.split("\u060C")[0])}</p>
+    <span class="btn sm ghost">\u0634\u0648\u0641 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629</span></div></a>`;
+}
+function demoPage() {
+  return layout({
+    title: `\u0627\u0644\u0642\u0648\u0627\u0644\u0628 \xB7 ${SITE.brand}`,
+    desc: "\u0642\u0648\u0627\u0644\u0628 \u0647\u062F\u0627\u064A\u0627 \u0631\u0642\u0645\u064A\u0629 \u062C\u0627\u0647\u0632\u0629: \u062D\u0628\u060C \u0639\u064A\u062F \u0645\u064A\u0644\u0627\u062F\u060C \u0639\u064A\u062F \u0627\u0644\u0623\u0645\u060C \u0631\u0645\u0636\u0627\u0646 \u0648\u0627\u0644\u0639\u064A\u062F\u060C \u062E\u0637\u0648\u0628\u0629\u060C \u0631\u0623\u0633 \u0627\u0644\u0633\u0646\u0629. \u0643\u0644 \u0642\u0627\u0644\u0628 \u0628\u0645\u0639\u0627\u064A\u0646\u0629 \u0643\u0627\u0645\u0644\u0629.",
+    body: `<section class="tight"><div class="wrap">
       <h1 class="center">\u0645\u0639\u0631\u0636 \u0627\u0644\u0642\u0648\u0627\u0644\u0628</h1>
       <p class="center" style="color:var(--ink-soft);max-width:56ch;margin:0 auto 8px">\u0643\u0644 \u0642\u0627\u0644\u0628 \u0628\u064A\u0641\u062A\u062D \u0645\u0639\u0627\u064A\u0646\u0629 \u0643\u0627\u0645\u0644\u0629 \u0632\u064A \u0645\u0627 \u0627\u0644\u0645\u0633\u062A\u0644\u0645 \u0647\u064A\u0634\u0648\u0641\u0647\u0627 \u0628\u0627\u0644\u0638\u0628\u0637\u060C \u0645\u0646 \u063A\u064A\u0631 \u0628\u0627\u0633\u0648\u0631\u062F.</p>
-      <div class="gallery" style="margin-top:26px">${$.map(Qt).join("")}</div>
+      <div class="gallery" style="margin-top:26px">${THEMES.map(tplCard).join("")}</div>
       <p class="center" style="margin-top:26px"><a class="btn" href="/new">\u0627\u062E\u062A\u0627\u0631 \u0642\u0627\u0644\u0628 \u0648\u0627\u0628\u062F\u0623</a></p>
-    </div></section>`})}function Zt(t="plus"){let e=he.map(n=>`<option value="${n.id}"${n.id===t?" selected":""}>${p(n.name)} \xB7 ${n.price} \u062C</option>`).join(""),r=$.map(n=>`<option value="${n.key}">${p(n.name)}</option>`).join("");return Y({title:`\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u0629 \xB7 ${b.brand}`,desc:"\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u062A\u0643 \u0627\u0644\u0631\u0642\u0645\u064A\u0629 \u062C\u0627\u0647\u0632\u0629: \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0628\u0627\u0642\u0629 \u0648\u0627\u0628\u0639\u062A \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644\u060C \u0648\u0647\u0646\u0631\u062F \u0639\u0644\u064A\u0643 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628.",body:`<section class="tight"><div class="wrap" style="max-width:720px">
-      <h1>\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u062A\u0643</h1>
-      <p style="color:var(--ink-soft)">\u0627\u0645\u0644\u0627 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A\u060C \u0648\u0647\u0646\u062C\u0647\u0632 \u0644\u0643 \u0627\u0644\u0647\u062F\u064A\u0629 \u0643\u0627\u0645\u0644\u0629 \u0648\u0646\u0633\u0644\u0645\u0643 \u0627\u0644\u0644\u064A\u0646\u0643 \u0648\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F. \u0627\u0644\u062F\u0641\u0639 \u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 \u0623\u0648 \u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A\u060C \u0648\u0627\u0644\u0637\u0644\u0628 \u0628\u064A\u062A\u0623\u0643\u062F \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628.</p>
-      <form id="order" class="card" style="margin-top:18px">
-        <div class="row two">
-          <div class="field"><label for="o-name">\u0627\u0633\u0645\u0643</label><input id="o-name" name="name" required placeholder="\u0645\u062B\u0627\u0644: \u0645\u062D\u0645\u0648\u062F"></div>
-          <div class="field"><label for="o-phone">\u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628</label><input id="o-phone" name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
-        </div>
-        <div class="row two">
-          <div class="field"><label for="o-package">\u0627\u0644\u0628\u0627\u0642\u0629</label><select id="o-package" name="package">${e}</select></div>
-          <div class="field"><label for="o-template">\u0627\u0644\u0642\u0627\u0644\u0628</label><select id="o-template" name="template">${r}</select></div>
-        </div>
-        <div class="row two">
-          <div class="field"><label for="o-to">\u0627\u0644\u0647\u062F\u064A\u0629 \u0644\u0645\u064A\u0646</label><input id="o-to" name="to" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u0644\u0645"></div>
-          <div class="field"><label for="o-date">\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0628\u062F\u0627\u064A\u0629 (\u0644\u0644\u0639\u062F\u0651\u0627\u062F)</label><input id="o-date" name="date" type="date"></div>
-        </div>
-        <div class="field"><label for="o-notes">\u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644</label><textarea id="o-notes" name="notes" placeholder="\u0639\u064A\u062F \u0645\u064A\u0644\u0627\u062F\u060C \u0630\u0643\u0631\u0649 \u062C\u0648\u0627\u0632\u060C \u0643\u0644\u0627\u0645 \u0639\u0627\u064A\u0632 \u062A\u0642\u0648\u0644\u0647\u060C \u0635\u0648\u0631 \u0647\u062A\u0628\u0639\u062A\u0647\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628..."></textarea></div>
-        <div class="alert ok" id="o-summary"></div>
-        <button class="btn block" type="submit">\u0627\u0628\u0639\u062A \u0627\u0644\u0637\u0644\u0628 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</button>
-        <p class="hint center" style="margin-top:12px;color:#8a6b78">\u0647\u064A\u062A\u0641\u062A\u062D \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u0631\u0633\u0627\u0644\u0629 \u062C\u0627\u0647\u0632\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0648\u0627\u0644\u0633\u0639\u0631\u060C \u062A\u0628\u0639\u062A\u0647\u0627 \u0644\u0646\u0627 \u0628\u0636\u063A\u0637\u0629.</p>
-      </form>
-    </div></section><script>${dn()}<\/script>`})}function dn(){return`
-const PKG=${JSON.stringify(he.map(t=>({id:t.id,name:t.name,price:t.price})))};
-const OWNER=${JSON.stringify(b.ownerWhatsApp)};
-const form=document.getElementById('order');
-const sel=document.getElementById('o-package');
-const sum=document.getElementById('o-summary');
-function money(n){return n+' \u062C.\u0645'}
-function refresh(){
-  const p=PKG.find(x=>x.id===sel.value)||PKG[1];
-  sum.innerHTML='<b>\u0627\u0644\u0645\u0644\u062E\u0635:</b> '+p.name+' \xB7 '+money(p.price)+'<br><span style="font-size:13px">\u0627\u0644\u062F\u0641\u0639: \u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 \u0623\u0648 \u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A \u0639\u0644\u0649 \u0646\u0641\u0633 \u0627\u0644\u0631\u0642\u0645\u060C \u0648\u0627\u0644\u0637\u0644\u0628 \u0628\u064A\u062A\u0623\u0643\u062F \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628.</span>';
+    </div></section>`
+  });
 }
-sel.addEventListener('change',refresh);refresh();
-form.addEventListener('submit',(e)=>{
-  e.preventDefault();
-  const p=PKG.find(x=>x.id===sel.value)||PKG[1];
-  const g=(id)=>document.getElementById(id).value.trim();
-  const tpl=(document.getElementById('o-template').selectedOptions[0]||{}).text||'';
-  const lines=['\u0645\u0631\u062D\u0628\u064B\u0627 \u{1F44B} \u0639\u0627\u064A\u0632 \u0623\u0637\u0644\u0628 \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0645\u0646 \xAB'+${JSON.stringify(b.brand)}+'\xBB','',
-    '\u0627\u0644\u0628\u0627\u0642\u0629: '+p.name+' ('+money(p.price)+')',
-    '\u0627\u0644\u0642\u0627\u0644\u0628: '+tpl,
-    '\u0627\u0633\u0645\u064A: '+g('o-name'),
-    '\u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628: '+g('o-phone')];
-  if(g('o-to')) lines.push('\u0627\u0644\u0647\u062F\u064A\u0629 \u0644\u0640: '+g('o-to'));
-  if(g('o-date')) lines.push('\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0628\u062F\u0627\u064A\u0629: '+g('o-date'));
-  if(g('o-notes')) lines.push('\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644: '+g('o-notes'));
-  lines.push('','\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A: '+money(p.price));
-  const url='https://wa.me/'+OWNER+'?text='+encodeURIComponent(lines.join('\\n'));
-  window.open(url,'_blank');
-});`}function er(){let t=$.map((e,r)=>`<label class="pick">
-      <input type="radio" name="template" value="${e.key}"${r===0?" checked":""}>
-      <span class="sw" style="background:linear-gradient(150deg,${e.vars.bg},${e.vars.accent})">${e.emoji}</span>
-      <b>${p(e.name)}</b><small>${p(e.mood)}</small></label>`).join("");return Y({title:`\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u062A\u0643 \xB7 ${b.brand}`,desc:"\u0627\u0635\u0646\u0639 \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0641\u064A \u062F\u0642\u0627\u064A\u0642: \u0627\u062E\u062A\u0627\u0631 \u0642\u0627\u0644\u0628\u060C \u0627\u0643\u062A\u0628 \u0627\u0644\u0631\u0633\u0627\u0644\u0629\u060C \u0627\u0631\u0641\u0639 \u0627\u0644\u0635\u0648\u0631\u060C \u062D\u062F\u062F \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0648\u0627\u062E\u062A\u0627\u0631 \u0628\u0627\u0633\u0648\u0631\u062F.",body:`<section class="tight"><div class="wrap" style="max-width:820px">
+function builderPage() {
+  const picks = THEMES.map((t, i) => `<label class="pick">
+      <input type="radio" name="template" value="${t.key}"${i === 0 ? " checked" : ""}>
+      <span class="sw" style="background:linear-gradient(150deg,${t.vars.bg},${t.vars.accent})">${t.emoji}</span>
+      <b>${esc(t.name)}</b><small>${esc(t.mood)}</small></label>`).join("");
+  return layout({
+    title: `\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u062A\u0643 \xB7 ${SITE.brand}`,
+    desc: "\u0627\u0635\u0646\u0639 \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0641\u064A \u062F\u0642\u0627\u064A\u0642: \u0627\u062E\u062A\u0627\u0631 \u0642\u0627\u0644\u0628\u060C \u0627\u0643\u062A\u0628 \u0627\u0644\u0631\u0633\u0627\u0644\u0629\u060C \u0627\u0631\u0641\u0639 \u0627\u0644\u0635\u0648\u0631\u060C \u062D\u062F\u062F \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0648\u0627\u062E\u062A\u0627\u0631 \u0628\u0627\u0633\u0648\u0631\u062F.",
+    body: `<section class="tight"><div class="wrap" style="max-width:820px">
       <h1>\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u062A\u0643</h1>
       <p style="color:var(--ink-soft)">\u0643\u0644 \u062D\u0627\u062C\u0629 \u062A\u062D\u062A \u0628\u062A\u062A\u062D\u0641\u0638 \u0641\u064A \u0647\u062F\u064A\u062A\u0643 \u0639\u0644\u0649 \u0644\u064A\u0646\u0643 \u062E\u0627\u0635. \u0645\u0634 \u0644\u0627\u0632\u0645 \u062A\u062E\u0644\u0635\u0647\u0627 \u0641\u064A \u0645\u0631\u0629\u060C \u0628\u0633 \u0627\u0644\u0644\u064A\u0646\u0643 \u0628\u064A\u062A\u0639\u0645\u0644 \u0644\u0645\u0627 \u062A\u062F\u0648\u0633 \xAB\u062C\u0647\u0651\u0632 \u0627\u0644\u0647\u062F\u064A\u0629\xBB.</p>
       <form id="gift" class="card" style="margin-top:16px" novalidate>
         <h3>1) \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0642\u0627\u0644\u0628</h3>
-        <div class="picker" id="picker">${t}</div>
+        <div class="picker" id="picker">${picks}</div>
 
         <h3 style="margin-top:26px">2) \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0627\u0644\u0631\u0633\u0627\u0644\u0629</h3>
         <div class="row two">
@@ -320,7 +2655,11 @@ form.addEventListener('submit',(e)=>{
           <a class="btn ghost" id="r-open" target="_blank" rel="noopener">\u0627\u0641\u062A\u062D \u0627\u0644\u0647\u062F\u064A\u0629</a>
         </div>
       </div>
-    </div></section><script>${pn()}<\/script>`})}function pn(){return`
+    </div></section><script>${builderScript()}<\/script>`
+  });
+}
+function builderScript() {
+  return `
 const photos=[];
 const MAXP=10;
 const thumbs=document.getElementById('thumbs');
@@ -392,7 +2731,12 @@ document.getElementById('gift').addEventListener('submit',async(e)=>{
     showErr(err.message||'\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629\u060C \u062C\u0631\u0628 \u062A\u0627\u0646\u064A.');
     btn.disabled=false;btn.textContent='\u062C\u0647\u0651\u0632 \u0627\u0644\u0647\u062F\u064A\u0629';
   }
-});`}var tr=t=>`--bg:${t.vars.bg};--bg2:${t.vars.bg2};--card:${t.vars.card};--ink:${t.vars.ink};--muted:${t.vars.muted};--accent:${t.vars.accent};--accent2:${t.vars.accent2};--gold:${t.vars.gold};--env:${t.vars.env};--flap:${t.vars.flap};--display:${t.display};`,rr=`
+});`;
+}
+
+// src/gift.js
+var varsCss = (t) => `--bg:${t.vars.bg};--bg2:${t.vars.bg2};--card:${t.vars.card};--ink:${t.vars.ink};--muted:${t.vars.muted};--accent:${t.vars.accent};--accent2:${t.vars.accent2};--gold:${t.vars.gold};--env:${t.vars.env};--flap:${t.vars.flap};--display:${t.display};`;
+var GIFT_CSS = `
 body.gift-page{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif}
 .gift-page .wrap{width:min(760px,100% - 28px);margin-inline:auto}
 .gift-page .hero{padding:38px 0 8px;text-align:center}
@@ -470,59 +2814,70 @@ body.gift-page{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,
 .gate button{margin-top:12px;width:100%;background:var(--accent);color:#241000;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
 .gate .err{background:rgba(255,90,120,.14);color:#ffb3c1;border-radius:12px;padding:10px;font-size:13.5px;margin-bottom:12px}
 .gate .brand{font-family:Lalezar,Cairo,sans-serif;font-size:14px;color:var(--muted);margin-top:18px}
-`;function Oe({theme:t,toName:e,slug:r,error:n=""}){let o=J(t);return`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>\u0647\u062F\u064A\u0629 \u0645\u0642\u0641\u0648\u0644\u0629 \xB7 ${p(b.brand)}</title>
+`;
+function gatePage({ theme, toName, slug, error = "" }) {
+  const t = themeByKey(theme);
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>\u0647\u062F\u064A\u0629 \u0645\u0642\u0641\u0648\u0644\u0629 \xB7 ${esc(SITE.brand)}</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<style>${rr}</style></head>
-<body class="gift-page" style="${tr(o)}">
-<div class="gate"><form class="box" method="post" action="/g/${p(r)}/unlock">
+<style>${GIFT_CSS}</style></head>
+<body class="gift-page" style="${varsCss(t)}">
+<div class="gate"><form class="box" method="post" action="/g/${esc(slug)}/unlock">
   <div class="lock">\u{1F512}</div>
   <h1>\u0641\u064A \u0647\u062F\u064A\u0629 \u0645\u0633\u062A\u0646\u064A\u0627\u0643</h1>
-  <p>${e?`\u0627\u0644\u0647\u062F\u064A\u0629 \u062F\u064A \u0627\u062A\u0639\u0645\u0644\u062A \u0645\u062E\u0635\u0648\u0635 \u0644\u0640 <b>${p(e)}</b>.<br>`:""}\u0627\u0643\u062A\u0628 \u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u0644\u064A \u0648\u0635\u0644\u0643 \u0639\u0634\u0627\u0646 \u062A\u0641\u062A\u062D\u0647\u0627.</p>
-  ${n?`<div class="err">${p(n)}</div>`:""}
+  <p>${toName ? `\u0627\u0644\u0647\u062F\u064A\u0629 \u062F\u064A \u0627\u062A\u0639\u0645\u0644\u062A \u0645\u062E\u0635\u0648\u0635 \u0644\u0640 <b>${esc(toName)}</b>.<br>` : ""}\u0627\u0643\u062A\u0628 \u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u0644\u064A \u0648\u0635\u0644\u0643 \u0639\u0634\u0627\u0646 \u062A\u0641\u062A\u062D\u0647\u0627.</p>
+  ${error ? `<div class="err">${esc(error)}</div>` : ""}
   <input type="password" name="password" placeholder="\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F" autocomplete="current-password" required autofocus>
   <button type="submit">\u0627\u0641\u062A\u062D \u0627\u0644\u0647\u062F\u064A\u0629</button>
-  <div class="brand">\u2709 ${p(b.brand)}</div>
-</form></div></body></html>`}function Fe({gift:t,url:e,qr:r="",demo:n=!1}){let o=J(t.template),i=(t.photos||[]).map(g=>`<div class="frame"><img src="${g}" alt="" loading="lazy"></div>`).join(""),a=(t.promises&&t.promises.length?t.promises:o.promises).map((g,f)=>`<div class="promise"><span class="rib">\u0648\u0639\u062F ${f+1}</span><p>${p(g)}</p></div>`).join(""),s=t.surprise||o.surprise,l=t.song||{type:"none",value:""},c=fn(l,o),d=n?`<div class="sharebar"><a class="btn" href="/new?template=${o.key}">\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u0629 \u0632\u064A \u062F\u064A</a></div>`:`<div class="sharebar">
-        <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`\u0647\u062F\u064A\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u2709
-`+e+`
-\u0627\u0641\u062A\u062D\u0647\u0627 \u0628\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u0644\u064A \u0628\u0639\u062A\u0651\u0647\u0648\u0644\u0643`)}">\u0634\u0627\u0631\u0643 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</a>
+  <div class="brand">\u2709 ${esc(SITE.brand)}</div>
+</form></div></body></html>`;
+}
+function giftPage({ gift, url, qr = "", demo = false }) {
+  const t = themeByKey(gift.template);
+  const photos = (gift.photos || []).map((p) => `<div class="frame"><img src="${p}" alt="" loading="lazy"></div>`).join("");
+  const promises = (gift.promises && gift.promises.length ? gift.promises : t.promises).map((p, i) => `<div class="promise"><span class="rib">\u0648\u0639\u062F ${i + 1}</span><p>${esc(p)}</p></div>`).join("");
+  const surprise = gift.surprise || t.surprise;
+  const song = gift.song || { type: "none", value: "" };
+  const player = songPlayer(song, t);
+  const shareBar = demo ? `<div class="sharebar"><a class="btn" href="/new?template=${t.key}">\u0627\u0639\u0645\u0644 \u0647\u062F\u064A\u0629 \u0632\u064A \u062F\u064A</a></div>` : `<div class="sharebar">
+        <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("\u0647\u062F\u064A\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u2709\n" + url + "\n\u0627\u0641\u062A\u062D\u0647\u0627 \u0628\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0627\u0644\u0644\u064A \u0628\u0639\u062A\u0651\u0647\u0648\u0644\u0643")}">\u0634\u0627\u0631\u0643 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</a>
         <button class="btn ghost" type="button" id="qr-toggle" style="background:rgba(255,255,255,.08);color:var(--ink);border:0">\u0643\u0648\u062F QR</button>
         <button class="btn ghost" type="button" id="copy-link" style="background:rgba(255,255,255,.08);color:var(--ink);border:0">\u0627\u0646\u0633\u062E \u0627\u0644\u0644\u064A\u0646\u0643</button>
       </div>
-      <div class="qrbox" id="qrbox"><div class="inner">${r}</div></div>`;return`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+      <div class="qrbox" id="qrbox"><div class="inner">${qr}</div></div>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>\u0647\u062F\u064A\u0629 \u0644\u0640 ${p(t.toName||"")} \xB7 ${p(b.brand)}</title>
+<title>\u0647\u062F\u064A\u0629 \u0644\u0640 ${esc(gift.toName || "")} \xB7 ${esc(SITE.brand)}</title>
 <meta name="robots" content="noindex">
-<meta property="og:title" content="\u0647\u062F\u064A\u0629 \u0644\u0640 ${p(t.toName||"")}"><meta property="og:description" content="\u0641\u064A \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0645\u0633\u062A\u0646\u064A\u0627\u0643 \u0639\u0644\u0649 ${p(b.brand)}">
+<meta property="og:title" content="\u0647\u062F\u064A\u0629 \u0644\u0640 ${esc(gift.toName || "")}"><meta property="og:description" content="\u0641\u064A \u0647\u062F\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0645\u0633\u062A\u0646\u064A\u0627\u0643 \u0639\u0644\u0649 ${esc(SITE.brand)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<style>${rr}</style></head>
-<body class="gift-page" style="${tr(o)}">
+<style>${GIFT_CSS}</style></head>
+<body class="gift-page" style="${varsCss(t)}">
 <div class="wrap">
   <div class="hero">
-    <div class="kicker">${p(o.name)}</div>
-    <p class="to">\u0625\u0644\u0649 ${p(t.toName||"\u0627\u0644\u063A\u0627\u0644\u064A")}</p>
-    <p class="from">\u0645\u0646 ${p(t.fromName||"\u062D\u062F \u0628\u064A\u062D\u0628\u0643")}</p>
+    <div class="kicker">${esc(t.name)}</div>
+    <p class="to">\u0625\u0644\u0649 ${esc(gift.toName || "\u0627\u0644\u063A\u0627\u0644\u064A")}</p>
+    <p class="from">\u0645\u0646 ${esc(gift.fromName || "\u062D\u062F \u0628\u064A\u062D\u0628\u0643")}</p>
   </div>
 
   <div class="env-stage">
     <div class="env" id="env" role="button" tabindex="0" aria-label="\u0627\u0641\u062A\u062D \u0627\u0644\u0638\u0631\u0641">
       <div class="env-front"></div>
       <div class="flap"></div>
-      <button class="seal" id="seal" type="button" aria-label="\u0627\u0641\u062A\u062D">${p(o.seal)}</button>
+      <button class="seal" id="seal" type="button" aria-label="\u0627\u0641\u062A\u062D">${esc(t.seal)}</button>
     </div>
   </div>
   <p class="env-hint" id="env-hint">\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u062E\u062A\u0645 \u062A\u0641\u062A\u062D \u0627\u0644\u0631\u0633\u0627\u0644\u0629</p>
 
   <div class="msg-card" id="msg">
-    <div class="from-line">\u0631\u0633\u0627\u0644\u0629 \u0645\u0646 ${p(t.fromName||"\u062D\u062F \u0628\u064A\u062D\u0628\u0643")}</div>
-    <div class="body">${p(t.message||"")}</div>
+    <div class="from-line">\u0631\u0633\u0627\u0644\u0629 \u0645\u0646 ${esc(gift.fromName || "\u062D\u062F \u0628\u064A\u062D\u0628\u0643")}</div>
+    <div class="body">${esc(gift.message || "")}</div>
   </div>
 
-  ${i?`<section><h2>\u0623\u0644\u0628\u0648\u0645 <span>\u0627\u0644\u0635\u0648\u0631</span></h2><div class="film"><div class="track">${i}</div></div></section>`:""}
+  ${photos ? `<section><h2>\u0623\u0644\u0628\u0648\u0645 <span>\u0627\u0644\u0635\u0648\u0631</span></h2><div class="film"><div class="track">${photos}</div></div></section>` : ""}
 
   <section>
     <h2>\u0639\u062F\u0651\u0627\u062F <span>\u0627\u0644\u0630\u0643\u0631\u064A\u0627\u062A</span></h2>
@@ -539,29 +2894,41 @@ body.gift-page{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,
   <section>
     <h2>\u0643\u0627\u0631\u062A <span>\u0627\u0644\u062E\u062F\u0634</span></h2>
     <div class="scratch-wrap" id="scratch-wrap">
-      <div class="prize">${p(s)}</div>
+      <div class="prize">${esc(surprise)}</div>
       <canvas id="scratch" width="600" height="180"></canvas>
     </div>
     <p class="scratch-note">\u0627\u062E\u062F\u0634 \u0628\u0625\u0635\u0628\u0639\u0643 \u0639\u0644\u0649 \u0627\u0644\u0643\u0627\u0631\u062A \u{1F446}</p>
   </section>
 
-  ${a?`<section><h2>\u0643\u0631\u0648\u062A <span>\u0648\u0639\u0648\u062F</span></h2><div class="promises">${a}</div></section>`:""}
+  ${promises ? `<section><h2>\u0643\u0631\u0648\u062A <span>\u0648\u0639\u0648\u062F</span></h2><div class="promises">${promises}</div></section>` : ""}
 
-  ${c?`<section><h2>\u0623\u063A\u0646\u064A\u0629 <span>\u0627\u0644\u0647\u062F\u064A\u0629</span></h2>${c}</section>`:""}
+  ${player ? `<section><h2>\u0623\u063A\u0646\u064A\u0629 <span>\u0627\u0644\u0647\u062F\u064A\u0629</span></h2>${player}</section>` : ""}
 
-  ${d}
-  <div class="foot">\u0627\u062A\u0639\u0645\u0644\u062A \u0628\u0640 \u2709 ${p(b.brand)} \xB7 ${p(b.tagline)}</div>
+  ${shareBar}
+  <div class="foot">\u0627\u062A\u0639\u0645\u0644\u062A \u0628\u0640 \u2709 ${esc(SITE.brand)} \xB7 ${esc(SITE.tagline)}</div>
 </div>
-<script>${gn(t)}<\/script>
-</body></html>`}function fn(t,e){return!t||t.type==="none"||!t.value?"":t.type==="youtube"?`<div class="player" id="player">
+<script>${giftScript(gift)}<\/script>
+</body></html>`;
+}
+function songPlayer(song, t) {
+  if (!song || song.type === "none" || !song.value) return "";
+  if (song.type === "youtube") {
+    return `<div class="player" id="player">
       <div class="disc">\u{1F3B5}</div>
       <div class="info"><b>\u0623\u063A\u0646\u064A\u0629 \u0627\u0644\u0647\u062F\u064A\u0629</b><span>\u062F\u0648\u0633 \u062A\u0634\u063A\u064A\u0644 \u062A\u0633\u0645\u0639\u0647\u0627</span></div>
       <button class="go" type="button" id="play">\u0634\u063A\u0651\u0644</button>
-    </div>`:`<div class="player"><div class="disc">\u{1F3B5}</div>
+    </div>`;
+  }
+  return `<div class="player"><div class="disc">\u{1F3B5}</div>
     <div class="info"><b>\u0623\u063A\u0646\u064A\u0629 \u0627\u0644\u0647\u062F\u064A\u0629</b><span>\u062F\u0648\u0633 \u062A\u0634\u063A\u064A\u0644</span>
-    <audio controls preload="none" src="${p(t.value)}"></audio></div></div>`}function gn(t){let e=JSON.stringify(t.start||"2024-01-01"),r=t.song&&t.song.type==="youtube"?JSON.stringify(t.song.value):"null";return`
-const START=new Date(${e}+'T00:00:00');
-const YT=${r};
+    <audio controls preload="none" src="${esc(song.value)}"></audio></div></div>`;
+}
+function giftScript(gift) {
+  const start = JSON.stringify(gift.start || "2024-01-01");
+  const yt = gift.song && gift.song.type === "youtube" ? JSON.stringify(gift.song.value) : "null";
+  return `
+const START=new Date(${start}+'T00:00:00');
+const YT=${yt};
 const env=document.getElementById('env'),msg=document.getElementById('msg'),hint=document.getElementById('env-hint');
 function openEnv(){
   if(env.classList.contains('open'))return;
@@ -644,16 +3011,787 @@ if(play&&YT){
 const qt=document.getElementById('qr-toggle');
 if(qt){qt.addEventListener('click',()=>document.getElementById('qrbox').classList.toggle('show'));}
 const cl=document.getElementById('copy-link');
-if(cl){cl.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);cl.textContent='\u0627\u062A\u0646\u0633\u062E \u2713';}catch(_){}});}`}var be=new TextEncoder,Je=t=>btoa(String.fromCharCode(...new Uint8Array(t))),nr="abcdefghjkmnpqrstuvwxyz23456789";function un(t=7){return[...crypto.getRandomValues(new Uint8Array(t))].map(r=>nr[r%nr.length]).join("")}async function ir(t,e){let r=Uint8Array.from(atob(e),i=>i.charCodeAt(0)),n=await crypto.subtle.importKey("raw",be.encode(t),"PBKDF2",!1,["deriveBits"]),o=await crypto.subtle.deriveBits({name:"PBKDF2",salt:r,iterations:6e4,hash:"SHA-256"},n,256);return Je(o)}async function ar(t,e){let r=await crypto.subtle.importKey("raw",be.encode(t),{name:"HMAC",hash:"SHA-256"},!1,["sign"]),n=await crypto.subtle.sign("HMAC",r,be.encode(e));return Je(n).replace(/[+/=]/g,"")}async function hn(t,e){let r=Date.now()+6048e5,n=await ar(e,t+"."+r);return{name:"ml_"+t,value:r+"."+n,exp:r}}async function mn(t,e,r){if(!e)return!1;let n=e.match(new RegExp("(?:^|; )ml_"+t+"=([^;]+)"));if(!n)return!1;let[o,i]=decodeURIComponent(n[1]).split("."),a=Number(o);return!a||a<Date.now()||!i?!1:await ar(r,t+"."+a)===i}var He=null;async function Ke(t){if(t&&t.GIFTS)return{get:e=>t.GIFTS.get(e),put:(e,r,n)=>t.GIFTS.put(e,r,n)};if(t&&t.GITHUB_TOKEN&&t.GIFTS_REPO){let e=t.GIFTS_REPO,r={authorization:"token "+t.GITHUB_TOKEN,accept:"application/vnd.github+json"},n=a=>"https://api.github.com/repos/"+e+"/contents/"+encodeURIComponent(String(a).replace(/[^a-zA-Z0-9_-]/g,"_")+".json"),o=a=>{let s=be.encode(a),l="";for(let c=0;c<s.length;c+=8192)l+=String.fromCharCode.apply(null,s.subarray(c,c+8192));return btoa(l)},i=a=>{let s=atob(a.replace(/\s/g,"")),l=new Uint8Array(s.length);for(let c=0;c<s.length;c++)l[c]=s.charCodeAt(c);return new TextDecoder().decode(l)};return{get:async a=>{let s=await fetch(n(a),{headers:r});if(!s.ok)return null;let l=await s.json();return i(l.content||"")},put:async(a,s)=>{let l,c=await fetch(n(a),{headers:r});c.ok&&(l=(await c.json()).sha);let d={message:"update "+a,content:o(s)};l&&(d.sha=l);let g=await fetch(n(a),{method:"PUT",headers:{...r,"content-type":"application/json"},body:JSON.stringify(d)});if(!g.ok)throw new Error("github store failed "+g.status)}}}if(t&&t.HF_TOKEN&&t.HF_REPO){let e=t.HF_REPO,r=t.HF_TOKEN,n=i=>"kv_"+String(i).replace(/[^a-zA-Z0-9_-]/g,"_")+".json",o=(i,a,s)=>JSON.stringify({key:"header",value:{summary:s}})+`
-`+JSON.stringify({key:"file",value:{path:n(i),content:a,encoding:"utf-8"}})+`
-`;return{get:async i=>{let a=await fetch("https://huggingface.co/datasets/"+e+"/resolve/main/"+n(i),{headers:{authorization:"Bearer "+r}});return a.ok?await a.text():null},putAsync:(i,a)=>{fetch("https://huggingface.co/api/datasets/"+e+"/commit/main",{method:"POST",headers:{authorization:"Bearer "+r,"content-type":"application/x-ndjson"},body:o(i,a,"update "+n(i))}).catch(()=>{})},put:async(i,a)=>{let s=await fetch("https://huggingface.co/api/datasets/"+e+"/commit/main",{method:"POST",headers:{authorization:"Bearer "+r,"content-type":"application/x-ndjson"},body:o(i,a,"update "+n(i))});if(!s.ok)throw new Error("hf put failed "+s.status)}}}if(t&&t.NETLIFY_BLOBS)try{let{getStore:e}=await import("@netlify/blobs"),r=e("minnilek");return{get:async n=>{let o=await r.get(n,{type:"text"});if(!o)return null;try{let i=JSON.parse(o);if(i&&i.__ttl)return i.exp>Date.now()?i.v:null}catch{}return o},put:async(n,o,i)=>{i&&i.expirationTtl?await r.set(n,JSON.stringify({__ttl:1,exp:Date.now()+i.expirationTtl*1e3,v:o})):await r.set(n,o)}}}catch{return null}if(typeof Deno<"u"&&Deno.openKv){He=He||Deno.openKv();let e=await He;return{get:async r=>(await e.get([r])).value??null,put:async(r,n,o)=>{let i=o&&o.expirationTtl?{expireIn:o.expirationTtl*1e3}:void 0;await e.set([r],n,i)}}}return null}var A=(t,e=200,r={})=>new Response(JSON.stringify(t),{status:e,headers:{"content-type":"application/json; charset=utf-8",...r}}),I=(t,e=200,r={})=>new Response(t,{status:e,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store",...r}});function bn(t,e,r){let n=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440">
+if(cl){cl.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);cl.textContent='\u0627\u062A\u0646\u0633\u062E \u2713';}catch(_){}});}`;
+}
+
+// src/orders.js
+var STATUS = {
+  unpaid: { key: "unpaid", label: "\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u062F\u0641\u0639", cls: "wait", desc: "\u0627\u0644\u0637\u0644\u0628 \u0627\u062A\u0633\u062C\u0644 \u0628\u0633 \u0627\u0644\u062F\u0641\u0639 \u0644\u0633\u0647 \u0645\u0627\u0648\u0635\u0644\u0646\u0627\u0634. \u062D\u0648\u0651\u0644 \u0627\u0644\u0645\u0628\u0644\u063A \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644." },
+  waiting: { key: "waiting", label: "\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062F\u0641\u0639", cls: "wait", desc: "\u0648\u0635\u0644\u0646\u0627 \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062A\u062D\u0648\u064A\u0644\u060C \u0648\u0628\u0646\u062A\u0623\u0643\u062F \u0645\u0646\u0647. \u0639\u0627\u062F\u0629 \u0628\u064A\u0627\u062E\u062F \u0623\u0642\u0644 \u0645\u0646 \u0633\u0627\u0639\u0629 \u0641\u064A \u0648\u0642\u062A \u0627\u0644\u0634\u063A\u0644." },
+  paid: { key: "paid", label: "\u0645\u062F\u0641\u0648\u0639 - \u0642\u064A\u062F \u0627\u0644\u062A\u0646\u0641\u064A\u0630", cls: "ok", desc: "\u0627\u0644\u062F\u0641\u0639 \u0627\u062A\u0623\u0643\u062F \u0648\u0647\u0646\u0628\u062F\u0623 \u0646\u062C\u0647\u0632 \u0627\u0644\u0647\u062F\u064A\u0629. \u0647\u062A\u0648\u0635\u0644\u0643 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 \u0623\u0648\u0644 \u0645\u0627 \u062A\u062E\u0644\u0635." },
+  rejected: { key: "rejected", label: "\u0627\u0644\u062F\u0641\u0639 \u0645\u0634 \u0645\u062A\u0623\u0643\u062F", cls: "bad", desc: "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u062A\u062D\u0648\u064A\u0644. \u0631\u0627\u062C\u0639 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0648\u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u062A\u0627\u0646\u064A\u0629." }
+};
+var stOf = (k) => STATUS[k] || STATUS.unpaid;
+var stPill = (k) => {
+  const s = stOf(k);
+  return `<span class="pill ${s.cls}">${esc(s.label)}</span>`;
+};
+var money = (n) => n + " \u062C.\u0645";
+var pkg = (id) => PACKAGES.find((p) => p.id === id) || PACKAGES[1];
+var ALNUM = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var rnd = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => ALNUM[x % ALNUM.length]).join("");
+var newRef = () => "ML-" + rnd(6);
+var newToken = () => rnd(14).toLowerCase();
+var cache = /* @__PURE__ */ new Map();
+function cached(store) {
+  if (!store) return null;
+  return {
+    async get(k) {
+      if (cache.has(k)) return cache.get(k);
+      const v = await store.get(k);
+      if (v != null) cache.set(k, v);
+      return v;
+    },
+    async put(k, v) {
+      cache.set(k, v);
+      try {
+        if (store.putAsync) store.putAsync(k, v);
+        else await store.put(k, v);
+      } catch (e) {
+        setTimeout(() => {
+          try {
+            store.put(k, v);
+          } catch (e2) {
+          }
+        }, 1500);
+      }
+    },
+    async putSync(k, v) {
+      cache.set(k, v);
+      await store.put(k, v);
+    }
+  };
+}
+async function readIndex(s) {
+  try {
+    return JSON.parse(await s.get("orders:index") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+async function addIndex(s, ref) {
+  const list = await readIndex(s);
+  if (!list.includes(ref)) list.unshift(ref);
+  await s.put("orders:index", JSON.stringify(list.slice(0, 300)));
+}
+var getOrder = async (s, ref) => {
+  const raw = await s.get("order:" + ref);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+};
+var saveOrder = (s, o) => s.put("order:" + o.ref, JSON.stringify(o));
+function startPage(selected = "plus") {
+  const opts = PACKAGES.map((p) => `<option value="${p.id}"${p.id === selected ? " selected" : ""}>${esc(p.name)} \xB7 ${p.price} \u062C</option>`).join("");
+  const tplOpts = THEMES.map((t) => `<option value="${t.key}">${esc(t.name)}</option>`).join("");
+  return layout({
+    title: `\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u062A\u0643 \xB7 ${SITE.brand}`,
+    desc: "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0628\u0627\u0642\u0629 \u0648\u0627\u0643\u062A\u0628 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u062F\u0641\u0639 \u0648\u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644.",
+    body: `<section class="tight"><div class="wrap" style="max-width:720px">
+      <div class="kicker">\u062E\u0637\u0648\u0629 1 \u0645\u0646 3</div><h1>\u0627\u0637\u0644\u0628 \u0647\u062F\u064A\u062A\u0643</h1>
+      <p style="color:var(--ink-soft)">\u0627\u0643\u062A\u0628 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0647\u062A\u0644\u0627\u0642\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062F\u0641\u0639 \u0648\u0643\u0648\u062F \u0627\u0644\u0637\u0644\u0628. \u0627\u0644\u0637\u0644\u0628 \u0645\u0627\u064A\u062A\u0628\u0639\u062A\u0634 \u0644\u0646\u0627 \u063A\u064A\u0631 \u0628\u0639\u062F \u0627\u0644\u062F\u0641\u0639 \u0648\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644.</p>
+      <form id="order" class="card" style="margin-top:18px" novalidate>
+        <div class="row two">
+          <div class="field"><label for="o-name">\u0627\u0633\u0645\u0643</label><input id="o-name" required placeholder="\u0645\u062B\u0627\u0644: \u0645\u062D\u0645\u0648\u062F"></div>
+          <div class="field"><label for="o-phone">\u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628</label><input id="o-phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        </div>
+        <div class="row two">
+          <div class="field"><label for="o-package">\u0627\u0644\u0628\u0627\u0642\u0629</label><select id="o-package">${opts}</select></div>
+          <div class="field"><label for="o-template">\u0627\u0644\u0642\u0627\u0644\u0628</label><select id="o-template">${tplOpts}</select></div>
+        </div>
+        <div class="row two">
+          <div class="field"><label for="o-to">\u0627\u0644\u0647\u062F\u064A\u0629 \u0644\u0645\u064A\u0646</label><input id="o-to" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u0644\u0645"></div>
+          <div class="field"><label for="o-date">\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0628\u062F\u0627\u064A\u0629 (\u0644\u0644\u0639\u062F\u0651\u0627\u062F)</label><input id="o-date" type="date"></div>
+        </div>
+        <div class="field"><label for="o-notes">\u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644</label><textarea id="o-notes" placeholder="\u0639\u064A\u062F \u0645\u064A\u0644\u0627\u062F\u060C \u0630\u0643\u0631\u0649 \u062C\u0648\u0627\u0632\u060C \u0643\u0644\u0627\u0645 \u0639\u0627\u064A\u0632 \u062A\u0642\u0648\u0644\u0647..."></textarea></div>
+        <div class="alert ok" id="o-summary"></div>
+        <div class="alert err" id="o-err" style="display:none"></div>
+        <button class="btn block" type="submit" id="o-go">\u0643\u0645\u0651\u0644 \u0644\u0644\u062F\u0641\u0639</button>
+        <p class="hint center" style="margin-top:12px;color:#8a6b78">\u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u0623\u0648\u0644: \u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634 \u0623\u0648 \u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A \u0623\u0648 \u0643\u0627\u0634. \u0645\u0634 \u0628\u0646\u0628\u062F\u0623 \u0641\u064A \u0627\u0644\u0647\u062F\u064A\u0629 \u063A\u064A\u0631 \u0628\u0639\u062F \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062F\u0641\u0639.</p>
+      </form>
+    </div></section><script>${startScript()}<\/script>`
+  });
+}
+function startScript() {
+  return `
+const PKG=${JSON.stringify(PACKAGES.map((p) => ({ id: p.id, name: p.name, price: p.price })))};
+const sel=document.getElementById('o-package'), sum=document.getElementById('o-summary'), err=document.getElementById('o-err'), go=document.getElementById('o-go');
+function refresh(){const p=PKG.find(x=>x.id===sel.value)||PKG[1];sum.innerHTML='<b>\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A:</b> '+p.name+' \xB7 '+p.price+' \u062C.\u0645<br><span style="font-size:13px">\u0647\u062A\u062F\u0641\u0639 \u0627\u0644\u0645\u0628\u0644\u063A \u062F\u0647 \u0627\u0644\u0623\u0648\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062A\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644.</span>';}
+sel.addEventListener('change',refresh);refresh();
+document.getElementById('order').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const g=(id)=>document.getElementById(id).value.trim();
+  const tpl=document.getElementById('o-template').value;
+  if(!g('o-name')||!g('o-phone')){err.style.display='block';err.textContent='\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0648\u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628.';return;}
+  go.disabled=true;go.textContent='\u0644\u062D\u0638\u0629...';err.style.display='none';
+  try{
+    const r=await fetch('/api/order/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      name:g('o-name'),phone:g('o-phone'),package:sel.value,template:tpl,toName:g('o-to'),start:g('o-date'),notes:g('o-notes')})});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||'\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629');
+    location.href='/pay/'+j.ref+'?t='+j.token;
+  }catch(ex){err.style.display='block';err.textContent=ex.message;go.disabled=false;go.textContent='\u0643\u0645\u0651\u0644 \u0644\u0644\u062F\u0641\u0639';}
+});`;
+}
+function payPage(o, token) {
+  const p = pkg(o.package);
+  const done = o.status !== "unpaid";
+  return layout({
+    title: `\u0627\u0644\u062F\u0641\u0639 \xB7 ${o.ref} \xB7 ${SITE.brand}`,
+    desc: "\u062D\u0648\u0651\u0644 \u0627\u0644\u0645\u0628\u0644\u063A\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644.",
+    body: `<section class="tight"><div class="wrap" style="max-width:720px">
+      <div class="kicker">\u062E\u0637\u0648\u0629 2 \u0645\u0646 3</div><h1>\u0627\u062F\u0641\u0639 \u0627\u0644\u0623\u0648\u0644</h1>
+      <p style="color:var(--ink-soft)">\u062D\u0648\u0651\u0644 <b>${money(p.price)}</b> \u0648\u0627\u0643\u062A\u0628 \u0643\u0648\u062F \u0627\u0644\u0637\u0644\u0628 <b>${esc(o.ref)}</b> \u0641\u064A \u062E\u0627\u0646\u0629 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A/\u0627\u0644\u0648\u0635\u0641 \u0641\u064A \u0627\u0644\u062A\u062D\u0648\u064A\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0647\u0646\u0627.</p>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div><div class="small" style="color:#8a6b78">\u0643\u0648\u062F \u0627\u0644\u0637\u0644\u0628</div><div style="font-family:Lalezar,Cairo;font-size:26px;letter-spacing:1px">${esc(o.ref)}</div></div>
+          <div style="text-align:end"><div class="small" style="color:#8a6b78">\u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u062F\u0641\u0639\u0647</div><div style="font-family:Lalezar,Cairo;font-size:30px;color:var(--rose)">${money(p.price)}</div></div>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        <div class="field"><label>\u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0643\u0627\u0634</label><div><b style="font-size:19px;letter-spacing:1px" dir="ltr">${esc(SITE.pay.vodafone)}</b> \xB7 \u0627\u0644\u0627\u0633\u0645 \u0639\u0644\u0649 \u0627\u0644\u0645\u062D\u0641\u0638\u0629 \u0647\u064A\u0638\u0647\u0631 \u0644\u0643 \u0641\u064A \u0627\u0644\u062A\u0637\u0628\u064A\u0642</div></div>
+        <div class="field"><label>\u0627\u0646\u0633\u062A\u0627\u0628\u0627\u064A</label><div><b style="font-size:19px;letter-spacing:1px" dir="ltr">${esc(SITE.pay.instapay)}</b> \xB7 \u062D\u0648\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u0631\u0642\u0645 \u062F\u0647 \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0628\u0646\u0643\u0643</div></div>
+        <div class="field"><label>\u0643\u0627\u0634</label><div>\u0644\u0648 \u0647\u062A\u062F\u0641\u0639 \u0643\u0627\u0634\u060C \u0643\u0644\u0651\u0645\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 <a href="https://wa.me/${SITE.ownerWhatsApp}" target="_blank" rel="noopener" style="color:var(--rose);font-weight:700">${esc(SITE.pay.vodafone)}</a> \u0648\u0646\u062D\u062F\u062F \u0645\u0639\u0627\u062F \u0627\u0644\u062A\u0633\u0644\u064A\u0645\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0625\u064A\u0635\u0627\u0644 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.</div></div>
+        <p class="small" style="color:#8a6b78;margin:0">\u0645\u0647\u0645: \u0627\u0643\u062A\u0628 \u0643\u0648\u062F \u0627\u0644\u0637\u0644\u0628 ${esc(o.ref)} \u0641\u064A \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0639\u0634\u0627\u0646 \u0646\u0639\u0631\u0641 \u062A\u062D\u0648\u064A\u0644\u0643 \u0639\u0644\u0649 \u0637\u0648\u0644.</p>
+      </div>
+      ${done ? `<div class="alert ok">\u0627\u0644\u0637\u0644\u0628 \u062F\u0647 \u0645\u0631\u0641\u0648\u0639 \u0628\u0627\u0644\u0641\u0639\u0644 \u0648\u062D\u0627\u0644\u062A\u0647: ${esc(stOf(o.status).label)}. <a href="/o/${o.ref}?t=${encodeURIComponent(token)}" style="font-weight:700">\u0634\u0648\u0641 \u062D\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628</a></div>` : `<form id="proof" class="card" novalidate>
+        <div class="kicker">\u062E\u0637\u0648\u0629 3 \u0645\u0646 3</div>
+        <h3>\u0627\u0631\u0641\u0639 \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062F\u0641\u0639</h3>
+        <div class="field"><label for="p-file">\u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 (\u0633\u0643\u0631\u064A\u0646 \u0634\u0648\u062A \u0623\u0648 \u0635\u0648\u0631\u0629 \u0627\u0644\u0625\u064A\u0635\u0627\u0644)</label>
+          <input id="p-file" type="file" accept="image/*" capture="environment" required>
+          <span class="hint">\u0635\u0648\u0631\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0648\u0647\u0646\u0636\u063A\u0637\u0647\u0627 \u062A\u0644\u0642\u0627\u0626\u064A \u0642\u0628\u0644 \u0627\u0644\u0631\u0641\u0639.</span></div>
+        <div class="row two">
+          <div class="field"><label for="p-txn">\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u0644\u064A\u0629 / \u0627\u0644\u0645\u0631\u062C\u0639</label><input id="p-txn" inputmode="text" placeholder="\u0645\u062B\u0627\u0644: 123456789" required></div>
+          <div class="field"><label for="p-from">\u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u062D\u0648\u0651\u0644</label><input id="p-from" placeholder="\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u062A\u062D\u0648\u064A\u0644" required></div>
+        </div>
+        <div class="alert err" id="p-err" style="display:none"></div>
+        <button class="btn block" type="submit" id="p-go">\u0627\u0628\u0639\u062A \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062F\u0641\u0639</button>
+      </form>`}
+    </div></section><script>${proofScript(o.ref, token)}<\/script>`
+  });
+}
+function proofScript(ref, token) {
+  return `
+const f=document.getElementById('p-file'), err=document.getElementById('p-err'), go=document.getElementById('p-go');
+const form=document.getElementById('proof');
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+  const max=1400, sc=Math.min(1,max/Math.max(im.width,im.height));
+  const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.72));};im.onerror=rej;im.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
+form.addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  const txn=document.getElementById('p-txn').value.trim(), from=document.getElementById('p-from').value.trim();
+  if(!f.files[0]){err.style.display='block';err.textContent='\u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0623\u0648\u0644.';return;}
+  if(!txn||!from){err.style.display='block';err.textContent='\u0627\u0643\u062A\u0628 \u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u0644\u064A\u0629 \u0648\u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u062D\u0648\u0651\u0644.';return;}
+  go.disabled=true;go.textContent='\u0628\u0646\u0631\u0641\u0639...';err.style.display='none';
+  try{
+    const img=await shrink(f.files[0]);
+    const r=await fetch('/api/order/'+${JSON.stringify(ref)}+'/proof',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({t:${JSON.stringify(token)},txn:txn,from:from,image:img})});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||'\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u0631\u0641\u0639 \u0627\u0644\u0635\u0648\u0631\u0629');
+    location.href='/o/'+${JSON.stringify(ref)}+'?t='+encodeURIComponent(${JSON.stringify(token)});
+  }catch(ex){err.style.display='block';err.textContent=ex.message;go.disabled=false;go.textContent='\u0627\u0628\u0639\u062A \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062F\u0641\u0639';}
+});`;
+}
+function statusPage(o, token) {
+  const p = pkg(o.package);
+  const s = stOf(o.status);
+  const steps = [["unpaid", "\u0627\u0644\u062F\u0641\u0639"], ["waiting", "\u0627\u0644\u062A\u0623\u0643\u064A\u062F"], ["paid", "\u0627\u0644\u062A\u0646\u0641\u064A\u0630"]];
+  const order = ["unpaid", "waiting", "paid"];
+  const at = order.indexOf(o.status === "rejected" ? "waiting" : o.status);
+  const bar = steps.map(([k, lab], i) => `<div class="stp ${i <= at ? "on" : ""}"><span>${i + 1}</span>${lab}</div>`).join("");
+  return layout({
+    title: `\u062D\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628 ${o.ref} \xB7 ${SITE.brand}`,
+    desc: "\u062A\u0627\u0628\u0639 \u062D\u0627\u0644\u0629 \u0637\u0644\u0628 \u0647\u062F\u064A\u062A\u0643.",
+    body: `<section class="tight"><div class="wrap" style="max-width:720px">
+      <div class="kicker">\u0637\u0644\u0628 ${esc(o.ref)}</div><h1>\u062D\u0627\u0644\u0629 \u0637\u0644\u0628\u0643</h1>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>${stPill(o.status)}</div><div class="small" style="color:#8a6b78">${esc(new Date(o.createdAt).toLocaleString("ar-EG"))}</div>
+        </div>
+        <p style="margin:14px 0 0;color:var(--ink-soft)">${esc(s.desc)}</p>
+        ${o.status === "rejected" && o.reason ? `<div class="alert err" style="margin-top:12px">\u0627\u0644\u0633\u0628\u0628: ${esc(o.reason)}</div>` : ""}
+        <div class="track">${bar}</div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <div class="small" style="color:#8a6b78">\u0627\u0644\u0628\u0627\u0642\u0629</div><div><b>${esc(p.name)}</b> \xB7 ${money(p.price)}</div>
+        <div class="small" style="color:#8a6b78;margin-top:10px">\u0627\u0644\u0647\u062F\u064A\u0629 \u0644\u0640</div><div>${esc(o.toName || "\u2014")}</div>
+        ${o.proof ? `<div class="small" style="color:#8a6b78;margin-top:10px">\u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062F\u0641\u0639</div><div>\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u0644\u064A\u0629: <b dir="ltr">${esc(o.proof.txn)}</b> \xB7 \u0645\u0646: ${esc(o.proof.from)}</div>` : ""}
+        ${o.status === "unpaid" ? `<a class="btn block" style="margin-top:16px" href="/pay/${o.ref}?t=${encodeURIComponent(token)}">\u0643\u0645\u0651\u0644 \u0627\u0644\u062F\u0641\u0639</a>` : ""}
+        ${o.status === "rejected" ? `<a class="btn block" style="margin-top:16px" href="/pay/${o.ref}?t=${encodeURIComponent(token)}">\u0627\u0631\u0641\u0639 \u0625\u062B\u0628\u0627\u062A \u062A\u0627\u0646\u064A</a>` : ""}
+        <a class="btn ghost block" style="margin-top:10px" href="https://wa.me/${SITE.ownerWhatsApp}?text=${encodeURIComponent("\u0628\u062E\u0635\u0648\u0635 \u0627\u0644\u0637\u0644\u0628 " + o.ref)}" target="_blank" rel="noopener">\u0643\u0644\u0651\u0645\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628</a>
+      </div>
+      <p class="hint center" style="margin-top:14px;color:#8a6b78">\u0627\u062D\u0641\u0638 \u0627\u0644\u0644\u064A\u0646\u0643 \u062F\u0647\u060C \u062A\u0642\u062F\u0631 \u062A\u0631\u062C\u0639 \u062A\u0634\u0648\u0641 \u062D\u0627\u0644\u0629 \u0637\u0644\u0628\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.</p>
+    </div></section>`
+  });
+}
+function adminLoginPage(error) {
+  return layout({
+    title: `\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \xB7 ${SITE.brand}`,
+    body: `<section class="tight"><div class="wrap" style="max-width:420px">
+      <h1>\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062A</h1>
+      ${error ? `<div class="alert err">${esc(error)}</div>` : ""}
+      <form method="post" action="/admin/login" class="card">
+        <div class="field"><label for="a-pass">\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F</label><input id="a-pass" name="password" type="password" required></div>
+        <button class="btn block" type="submit">\u062F\u062E\u0648\u0644</button>
+      </form></div></section>`
+  });
+}
+function adminListPage(orders, counts) {
+  const rows = orders.map((o) => `<a class="orow" href="/admin/order/${esc(o.ref)}">
+      <div><b dir="ltr">${esc(o.ref)}</b> ${stPill(o.status)}</div>
+      <div class="small" style="color:#6b5162">${esc(o.name)} \xB7 ${esc(o.phone)} \xB7 ${esc(pkg(o.package).name)} \xB7 ${money(pkg(o.package).price)}</div>
+      <div class="small" style="color:#9a7f8c">${esc(new Date(o.createdAt).toLocaleString("ar-EG"))}</div>
+    </a>`).join("");
+  const chips = Object.entries(STATUS).map(([k, s]) => `<span class="pill ${s.cls}">${esc(s.label)}: <b>${counts[k] || 0}</b></span>`).join(" ");
+  return layout({
+    title: `\u0627\u0644\u0637\u0644\u0628\u0627\u062A \xB7 ${SITE.brand}`,
+    body: `<section class="tight"><div class="wrap" style="max-width:820px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h1 style="margin:0">\u0627\u0644\u0637\u0644\u0628\u0627\u062A (${orders.length})</h1>
+        <form method="post" action="/admin/logout"><button class="btn ghost sm" type="submit">\u062E\u0631\u0648\u062C</button></form>
+      </div>
+      <div style="margin:14px 0;display:flex;gap:8px;flex-wrap:wrap">${chips}</div>
+      <div class="olist">${rows || '<div class="card center">\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0644\u0633\u0647.</div>'}</div>
+    </div></section>`
+  });
+}
+function adminDetailPage(o) {
+  const p = pkg(o.package);
+  const proofImg = o.proof && o.proof.imageKey ? `<img class="proofimg" src="/admin/proof/${esc(o.ref)}" alt="\u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062F\u0641\u0639">` : '<div class="card center">\u0645\u0641\u064A\u0634 \u0635\u0648\u0631\u0629 \u0645\u0631\u0641\u0648\u0639\u0629.</div>';
+  return layout({
+    title: `\u0637\u0644\u0628 ${o.ref} \xB7 ${SITE.brand}`,
+    body: `<section class="tight"><div class="wrap" style="max-width:820px">
+      <a href="/admin/orders" class="small" style="color:var(--rose)">\u2192 \u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A</a>
+      <h1 style="margin:8px 0">${esc(o.ref)} ${stPill(o.status)}</h1>
+      <div class="card">
+        <div class="row two">
+          <div><div class="small" style="color:#8a6b78">\u0627\u0644\u0639\u0645\u064A\u0644</div><div><b>${esc(o.name)}</b> \xB7 <a dir="ltr" href="https://wa.me/2${esc(o.phone.replace(/^0/, ""))}" target="_blank" rel="noopener" style="color:var(--rose)">${esc(o.phone)}</a></div></div>
+          <div><div class="small" style="color:#8a6b78">\u0627\u0644\u0628\u0627\u0642\u0629</div><div><b>${esc(p.name)}</b> \xB7 ${money(p.price)}</div></div>
+          <div><div class="small" style="color:#8a6b78">\u0627\u0644\u0642\u0627\u0644\u0628</div><div>${esc(themeByKey(o.template).name)}</div></div>
+          <div><div class="small" style="color:#8a6b78">\u0627\u0644\u0647\u062F\u064A\u0629 \u0644\u0640</div><div>${esc(o.toName || "\u2014")}</div></div>
+          <div><div class="small" style="color:#8a6b78">\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0628\u062F\u0627\u064A\u0629</div><div>${esc(o.start || "\u2014")}</div></div>
+          <div><div class="small" style="color:#8a6b78">\u0648\u0642\u062A \u0627\u0644\u0637\u0644\u0628</div><div>${esc(new Date(o.createdAt).toLocaleString("ar-EG"))}</div></div>
+        </div>
+        ${o.notes ? `<div class="small" style="color:#8a6b78;margin-top:12px">\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644</div><div>${esc(o.notes)}</div>` : ""}
+        ${o.proof ? `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+          <div class="row two">
+            <div><div class="small" style="color:#8a6b78">\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u0644\u064A\u0629</div><div><b dir="ltr">${esc(o.proof.txn)}</b></div></div>
+            <div><div class="small" style="color:#8a6b78">\u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u062D\u0648\u0651\u0644</div><div><b>${esc(o.proof.from)}</b></div></div>
+          </div>` : ""}
+      </div>
+      <div style="margin:16px 0">${proofImg}</div>
+      <div class="row two">
+        <form method="post" action="/admin/order/${esc(o.ref)}/confirm"><button class="btn block" type="submit">\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062F\u0641\u0639</button></form>
+        <form method="post" action="/admin/order/${esc(o.ref)}/reject" class="card" style="padding:14px">
+          <div class="field" style="margin:0"><label for="r">\u0633\u0628\u0628 \u0627\u0644\u0631\u0641\u0636</label><input id="r" name="reason" placeholder="\u0645\u062B\u0627\u0644: \u0645\u0641\u064A\u0634 \u062A\u062D\u0648\u064A\u0644 \u0628\u0627\u0644\u0643\u0648\u062F \u062F\u0647"></div>
+          <button class="btn ghost block" type="submit" style="margin-top:10px">\u0631\u0641\u0636 \u0627\u0644\u062F\u0641\u0639</button>
+        </form>
+      </div>
+      ${(o.history || []).length ? `<div class="card" style="margin-top:16px"><b>\u0627\u0644\u0633\u062C\u0644</b>${o.history.map((h) => `<div class="small" style="color:#6b5162;margin-top:6px">${esc(new Date(h.at).toLocaleString("ar-EG"))} \xB7 ${esc(h.what)}</div>`).join("")}</div>` : ""}
+    </div></section>`
+  });
+}
+async function startOrder(store, body, origin) {
+  const s = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+  const name = s(body.name, 60), phone = s(body.phone, 20);
+  if (!name) return { error: "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643." };
+  if (!/^0?1[0-9]{9}$/.test(phone.replace(/\s|-/g, ""))) return { error: "\u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637 (\u0645\u062B\u0627\u0644: 01012345678)." };
+  const p = PACKAGES.find((x) => x.id === body.package) || PACKAGES[1];
+  const ref = newRef(), token = newToken();
+  const o = {
+    ref,
+    token,
+    name,
+    phone,
+    package: p.id,
+    price: p.price,
+    template: themeByKey(s(body.template, 20)).key,
+    toName: s(body.toName, 40),
+    start: /^\d{4}-\d{2}-\d{2}$/.test(String(body.start)) ? body.start : "",
+    notes: s(body.notes, 800),
+    status: "unpaid",
+    createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+    history: [{ at: (/* @__PURE__ */ new Date()).toISOString(), what: "\u0627\u0644\u0637\u0644\u0628 \u0627\u062A\u0633\u062C\u0644 \u2014 \u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u062F\u0641\u0639" }]
+  };
+  await saveOrder(store, o);
+  await addIndex(store, ref);
+  return { ref, token, url: origin + "/pay/" + ref + "?t=" + token };
+}
+async function saveProof(store, ref, body) {
+  const o = await getOrder(store, ref);
+  if (!o) return { error: "\u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F.", code: 404 };
+  if (!body || body.t !== o.token) return { error: "\u0644\u064A\u0646\u0643 \u0627\u0644\u0637\u0644\u0628 \u0645\u0634 \u0635\u062D.", code: 403 };
+  if (o.status === "paid") return { error: "\u0627\u0644\u0637\u0644\u0628 \u062F\u0647 \u0627\u062A\u0623\u0643\u062F \u062E\u0644\u0627\u0635.", code: 409 };
+  const txn = String(body.txn || "").trim().slice(0, 40);
+  const from = String(body.from || "").trim().slice(0, 60);
+  const img = String(body.image || "");
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img)) return { error: "\u0627\u0631\u0641\u0639 \u0635\u0648\u0631\u0629 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 (JPG \u0623\u0648 PNG).", code: 400 };
+  if (img.length > 4 * 1024 * 1024) return { error: "\u0627\u0644\u0635\u0648\u0631\u0629 \u0643\u0628\u064A\u0631\u0629 \u0623\u0648\u064A\u060C \u062C\u0631\u0628 \u0635\u0648\u0631\u0629 \u0623\u0635\u063A\u0631.", code: 413 };
+  if (txn.length < 3) return { error: "\u0627\u0643\u062A\u0628 \u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u0644\u064A\u0629.", code: 400 };
+  if (!from) return { error: "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u062D\u0648\u0651\u0644.", code: 400 };
+  await store.put("proof:" + ref, img);
+  o.proof = { txn, from, imageKey: "proof:" + ref, at: (/* @__PURE__ */ new Date()).toISOString() };
+  o.status = "waiting";
+  o.history = (o.history || []).concat({ at: (/* @__PURE__ */ new Date()).toISOString(), what: "\u0627\u0644\u0639\u0645\u064A\u0644 \u0631\u0641\u0639 \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062F\u0641\u0639" });
+  await saveOrder(store, o);
+  return { ok: true, status: o.status };
+}
+async function listOrders(store) {
+  const idx = await readIndex(store);
+  const out = [];
+  for (const ref of idx.slice(0, 60)) {
+    const o = await getOrder(store, ref);
+    if (o) out.push(o);
+  }
+  return out;
+}
+function countByStatus(orders) {
+  const c = {};
+  for (const o of orders) c[o.status] = (c[o.status] || 0) + 1;
+  return c;
+}
+async function setStatus(store, ref, status, reason) {
+  const o = await getOrder(store, ref);
+  if (!o) return null;
+  if (status === "paid" && !o.proof) return null;
+  o.status = status;
+  if (reason) o.reason = reason;
+  o.history = (o.history || []).concat({ at: (/* @__PURE__ */ new Date()).toISOString(), what: status === "paid" ? "\u0627\u0644\u0645\u0634\u0631\u0641 \u0623\u0643\u062F \u0627\u0644\u062F\u0641\u0639" : "\u0627\u0644\u0645\u0634\u0631\u0641 \u0631\u0641\u0636 \u0627\u0644\u062F\u0641\u0639: " + (reason || "") });
+  await saveOrder(store, o);
+  return o;
+}
+async function proofImage(store, ref) {
+  return store.get("proof:" + ref);
+}
+var ADMIN_HASH = "57562f12b653ac4ed2ab72d5dedd0466c674600d81fcea9423a6d0f5c147b495";
+async function sha256hex(str) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// src/app.js
+var enc = new TextEncoder();
+var b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+var ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
+function slugify(n = 7) {
+  const a = crypto.getRandomValues(new Uint8Array(n));
+  return [...a].map((x) => ALPHA[x % ALPHA.length]).join("");
+}
+async function hashPassword(password, saltB64) {
+  const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 6e4, hash: "SHA-256" }, key, 256);
+  return b64(bits);
+}
+async function hmac(secret, data) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(data));
+  return b64(sig).replace(/[+/=]/g, "");
+}
+async function sessionCookie(slug, secret) {
+  const exp = Date.now() + 7 * 24 * 3600 * 1e3;
+  const sig = await hmac(secret, slug + "." + exp);
+  return { name: "ml_" + slug, value: exp + "." + sig, exp };
+}
+async function validSession(slug, cookieHeader, secret) {
+  if (!cookieHeader) return false;
+  const m = cookieHeader.match(new RegExp("(?:^|; )ml_" + slug + "=([^;]+)"));
+  if (!m) return false;
+  const [expRaw, sig] = decodeURIComponent(m[1]).split(".");
+  const exp = Number(expRaw);
+  if (!exp || exp < Date.now() || !sig) return false;
+  return await hmac(secret, slug + "." + exp) === sig;
+}
+async function adminOk(cookieHeader, secret) {
+  if (!cookieHeader) return false;
+  const m = cookieHeader.match(/(?:^|; )ml_admin=([^;]+)/);
+  if (!m) return false;
+  const [expRaw, sig] = decodeURIComponent(m[1]).split(".");
+  const exp = Number(expRaw);
+  if (!exp || exp < Date.now() || !sig) return false;
+  return await hmac(secret, "admin." + exp) === sig;
+}
+var adminCookie = async (secret) => {
+  const exp = Date.now() + 7 * 24 * 3600 * 1e3;
+  const sig = await hmac(secret, "admin." + exp);
+  return `ml_admin=${exp}.${sig}; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax`;
+};
+var redirect = (to, headers = {}) => new Response(null, { status: 303, headers: { location: to, ...headers } });
+var kvPromise = null;
+async function getStore(env) {
+  if (env && env.GIFTS) {
+    return {
+      get: (k) => env.GIFTS.get(k),
+      put: (k, v, o) => env.GIFTS.put(k, v, o)
+    };
+  }
+  if (env && env.GITHUB_TOKEN && env.GIFTS_REPO) {
+    const repo = env.GIFTS_REPO;
+    const hdr = { authorization: "token " + env.GITHUB_TOKEN, accept: "application/vnd.github+json" };
+    const api = (k) => "https://api.github.com/repos/" + repo + "/contents/" + encodeURIComponent(String(k).replace(/[^a-zA-Z0-9_-]/g, "_") + ".json");
+    const toB64 = (str) => {
+      const bytes = enc.encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      return btoa(bin);
+    };
+    const fromB64 = (b642) => {
+      const bin = atob(b642.replace(/\s/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    };
+    return {
+      get: async (k) => {
+        const r = await fetch(api(k), { headers: hdr });
+        if (!r.ok) return null;
+        const j = await r.json();
+        return fromB64(j.content || "");
+      },
+      put: async (k, v) => {
+        let sha;
+        const e = await fetch(api(k), { headers: hdr });
+        if (e.ok) sha = (await e.json()).sha;
+        const body = { message: "update " + k, content: toB64(v) };
+        if (sha) body.sha = sha;
+        const r = await fetch(api(k), { method: "PUT", headers: { ...hdr, "content-type": "application/json" }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error("github store failed " + r.status);
+      }
+    };
+  }
+  if (env && env.HF_TOKEN && env.HF_REPO) {
+    const repo = env.HF_REPO;
+    const tok = env.HF_TOKEN;
+    const fname = (k) => "kv_" + String(k).replace(/[^a-zA-Z0-9_-]/g, "_") + ".json";
+    const meta = (k, v, summary) => JSON.stringify({ key: "header", value: { summary } }) + "\n" + JSON.stringify({ key: "file", value: { path: fname(k), content: v, encoding: "utf-8" } }) + "\n";
+    return {
+      get: async (k) => {
+        const r = await fetch("https://huggingface.co/datasets/" + repo + "/resolve/main/" + fname(k), {
+          headers: { authorization: "Bearer " + tok }
+        });
+        if (!r.ok) return null;
+        return await r.text();
+      },
+      putAsync: (k, v) => {
+        fetch("https://huggingface.co/api/datasets/" + repo + "/commit/main", {
+          method: "POST",
+          headers: { authorization: "Bearer " + tok, "content-type": "application/x-ndjson" },
+          body: meta(k, v, "update " + fname(k))
+        }).catch(() => {
+        });
+      },
+      put: async (k, v) => {
+        const r = await fetch("https://huggingface.co/api/datasets/" + repo + "/commit/main", {
+          method: "POST",
+          headers: { authorization: "Bearer " + tok, "content-type": "application/x-ndjson" },
+          body: meta(k, v, "update " + fname(k))
+        });
+        if (!r.ok) throw new Error("hf put failed " + r.status);
+      }
+    };
+  }
+  if (env && env.NETLIFY_BLOBS) {
+    try {
+      const { getStore: getStore2 } = await import("@netlify/blobs");
+      const bs = getStore2("minnilek");
+      return {
+        get: async (k) => {
+          const raw = await bs.get(k, { type: "text" });
+          if (!raw) return null;
+          try {
+            const o = JSON.parse(raw);
+            if (o && o.__ttl) return o.exp > Date.now() ? o.v : null;
+          } catch (e) {
+          }
+          return raw;
+        },
+        put: async (k, v, o) => {
+          if (o && o.expirationTtl) await bs.set(k, JSON.stringify({ __ttl: 1, exp: Date.now() + o.expirationTtl * 1e3, v }));
+          else await bs.set(k, v);
+        }
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+  if (typeof Deno !== "undefined" && Deno.openKv) {
+    kvPromise = kvPromise || Deno.openKv();
+    const kv = await kvPromise;
+    return {
+      get: async (k) => {
+        const r = await kv.get([k]);
+        return r.value ?? null;
+      },
+      put: async (k, v, o) => {
+        const opts = o && o.expirationTtl ? { expireIn: o.expirationTtl * 1e3 } : void 0;
+        await kv.set([k], v, opts);
+      }
+    };
+  }
+  return null;
+}
+var json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
+var html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
+function samplePhoto(emoji, color, i) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${e}"/><stop offset="1" stop-color="#1a0e14"/></linearGradient></defs>
+    <stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#1a0e14"/></linearGradient></defs>
   <rect width="600" height="440" fill="url(#g)"/>
-  <circle cx="${120+r*90}" cy="${90+r*40}" r="70" fill="rgba(255,255,255,.14)"/>
-  <circle cx="${470-r*40}" cy="${330-r*30}" r="110" fill="rgba(255,255,255,.08)"/>
-  <text x="300" y="265" font-size="130" text-anchor="middle">${t}</text></svg>`;return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(n)}function xn(t){let e=J(t);return{template:e.key,fromName:e.sample.from,toName:e.sample.to,message:e.sample.message,start:e.sample.start,surprise:e.surprise,promises:e.promises,song:e.sample.song,photos:e.sample.art.map(([r,n],o)=>bn(r,n,o))}}async function Ge(t,e=190){try{return await or.default.toString(t,{type:"svg",margin:1,width:e,color:{dark:"#2b1622",light:"#ffffff"}})}catch{return""}}function me(){return Y({title:"\u0627\u0644\u0635\u0641\u062D\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \xB7 "+b.brand,body:`<section><div class="wrap center" style="padding:60px 0">
+  <circle cx="${120 + i * 90}" cy="${90 + i * 40}" r="70" fill="rgba(255,255,255,.14)"/>
+  <circle cx="${470 - i * 40}" cy="${330 - i * 30}" r="110" fill="rgba(255,255,255,.08)"/>
+  <text x="300" y="265" font-size="130" text-anchor="middle">${emoji}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function demoGift(key) {
+  const t = themeByKey(key);
+  return {
+    template: t.key,
+    fromName: t.sample.from,
+    toName: t.sample.to,
+    message: t.sample.message,
+    start: t.sample.start,
+    surprise: t.surprise,
+    promises: t.promises,
+    song: t.sample.song,
+    photos: t.sample.art.map(([e, c], i) => samplePhoto(e, c, i))
+  };
+}
+async function qrSvg(url, size = 190) {
+  try {
+    return await import_qrcode.default.toString(url, { type: "svg", margin: 1, width: size, color: { dark: "#2b1622", light: "#ffffff" } });
+  } catch (e) {
+    return "";
+  }
+}
+function notFound() {
+  return layout({
+    title: "\u0627\u0644\u0635\u0641\u062D\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \xB7 " + SITE.brand,
+    body: `<section><div class="wrap center" style="padding:60px 0">
       <h1>\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0647\u0646\u0627</h1><p style="color:var(--ink-soft)">\u0627\u0644\u0644\u064A\u0646\u0643 \u0627\u0644\u0644\u064A \u0628\u062A\u062F\u0648\u0631 \u0639\u0644\u064A\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0623\u0648 \u0627\u062A\u063A\u064A\u0631.</p>
-      <a class="btn" href="/">\u0627\u0631\u062C\u0639 \u0644\u0644\u0631\u0626\u064A\u0633\u064A\u0629</a></div></section>`})}async function yn(t,e,r){let n;try{n=await t.json()}catch{return A({error:"\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629."},400)}let o=(w,B)=>String(w??"").trim().slice(0,B),i=J(o(n.template,20)).key,a=o(n.toName,40),s=o(n.fromName,40)||"\u062D\u062F \u0628\u064A\u062D\u0628\u0643",l=o(n.message,1500),c=/^\d{4}-\d{2}-\d{2}$/.test(String(n.start))?n.start:"",d=String(n.password||"");if(!a)return A({error:"\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u0644\u0645."},400);if(l.length<4)return A({error:"\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0642\u0635\u064A\u0631\u0629 \u062C\u062F\u064B\u0627."},400);if(!c)return A({error:"\u0627\u062E\u062A\u0627\u0631 \u062A\u0627\u0631\u064A\u062E \u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u062D\u0643\u0627\u064A\u0629."},400);if(d.length<4)return A({error:"\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0644\u0627\u0632\u0645 4 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644."},400);let g=Array.isArray(n.photos)?n.photos:[],f=[],v=0;for(let w of g.slice(0,10)){let B=String(w||"");/^data:image\/(jpeg|png|webp);base64,/.test(B)&&(v+=B.length,f.push(B))}if(v>9*1024*1024)return A({error:"\u0627\u0644\u0635\u0648\u0631 \u0643\u0628\u064A\u0631\u0629 \u0623\u0648\u064A\u060C \u0642\u0644\u0644 \u0639\u062F\u062F \u0627\u0644\u0635\u0648\u0631 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A."},413);let y=o(n.song,300),k={type:"none",value:""};if(y){let w=y.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);if(w)k={type:"youtube",value:w[1]};else if(/^https?:\/\//.test(y))k={type:"audio",value:y};else return A({error:"\u0644\u064A\u0646\u0643 \u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0645\u0634 \u0645\u0641\u0647\u0648\u0645. \u062D\u0637 \u0644\u064A\u0646\u0643 \u064A\u0648\u062A\u064A\u0648\u0628 \u0623\u0648 \u0645\u0644\u0641 \u0635\u0648\u062A\u064A."},400)}let E=await Ke(e);if(E){let B="rl:"+(t.headers.get("cf-connecting-ip")||t.headers.get("x-forwarded-for")||"x").split(",")[0]+":"+new Date().toISOString().slice(0,13),Ye=Number(await E.get(B)||0);if(Ye>25)return A({error:"\u062C\u0631\u0628\u062A \u062A\u0639\u0645\u0644 \u0647\u062F\u0627\u064A\u0627 \u0643\u062A\u064A\u0631 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0627\u0633\u062A\u0646\u0649 \u0634\u0648\u064A\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A."},429);await E.put(B,String(Ye+1),{expirationTtl:3600})}let j=Je(crypto.getRandomValues(new Uint8Array(16))),xe=await ir(d,j),N=un(7),ne={slug:N,template:i,fromName:s,toName:a,message:l,start:c,surprise:o(n.surprise,160),promises:(Array.isArray(n.promises)?n.promises:[]).map(w=>o(w,120)).filter(Boolean).slice(0,8),song:k,photos:f,pass:{salt:j,hash:xe},createdAt:new Date().toISOString()};if(!E)return A({error:"\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A."},503);let C=JSON.stringify(ne);E.putAsync?E.putAsync("gift:"+N,C):await E.put("gift:"+N,C);let S=r+"/g/"+N;return A({slug:N,url:S,qr:await Ge(S)})}var so={async fetch(t,e){let r=new URL(t.url),n=r.pathname.replace(/\/+$/,"")||"/",o=e.SESSION_SECRET||"minnilek-dev-secret",i=r.origin;try{if(t.method==="GET"&&n==="/")return I(Wt());if(t.method==="GET"&&n==="/demo")return I(Xt());if(t.method==="GET"&&n.startsWith("/demo/")){let c=n.slice(6);return $.some(d=>d.key===c)?I(Fe({gift:xn(c),url:i+"/demo/"+c,demo:!0})):I(me(),404)}if(t.method==="GET"&&n==="/new")return I(er());if(t.method==="GET"&&n==="/new-order"){let c=r.searchParams.get("package")||"plus";return I(Zt(["basic","plus","full"].includes(c)?c:"plus"))}if(t.method==="POST"&&n==="/api/gift")return await yn(t,e,i);let a=n.match(/^\/g\/([a-z0-9]{4,16})$/);if(a){let c=a[1],d=await Ke(e),g=d?await d.get("gift:"+c):null;if(!g)return I(me(),404);let f=JSON.parse(g);if(!await mn(c,t.headers.get("cookie"),o))return I(Oe({theme:f.template,toName:f.toName,slug:c}));let y=i+"/g/"+c;return I(Fe({gift:f,url:y,qr:await Ge(y,170)}))}let s=n.match(/^\/g\/([a-z0-9]{4,16})\/unlock$/);if(s&&t.method==="POST"){let c=s[1],d=await Ke(e),g=d?await d.get("gift:"+c):null;if(!g)return I(me(),404);let f=JSON.parse(g),v=new URLSearchParams(await t.text()),y=String(v.get("password")||"");if(await ir(y,f.pass.salt)!==f.pass.hash)return I(Oe({theme:f.template,toName:f.toName,slug:c,error:"\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0645\u0634 \u0635\u062D\u060C \u062C\u0631\u0628 \u062A\u0627\u0646\u064A."}),401);let E=await hn(c,o);return new Response(null,{status:303,headers:{location:"/g/"+c,"set-cookie":`${E.name}=${encodeURIComponent(E.value)}; Path=/g/${c}; Max-Age=604800; HttpOnly; Secure; SameSite=Lax`}})}let l=n.match(/^\/g\/([a-z0-9]{4,16})\/qr\.svg$/);if(l){let c=await Ge(i+"/g/"+l[1],240);return new Response(c,{headers:{"content-type":"image/svg+xml; charset=utf-8","cache-control":"public, max-age=3600"}})}return n==="/robots.txt"?new Response(`User-agent: *
-Disallow: /g/
-`,{headers:{"content-type":"text/plain; charset=utf-8"}}):n==="/healthz"?A({ok:!0,kind:e.GITHUB_TOKEN&&e.GIFTS_REPO?"github":e.GIFTS?"kv":e.HF_TOKEN?"hf":e.NETLIFY_BLOBS?"blobs":"none",gh:!!e.GITHUB_TOKEN,repo:!!e.GIFTS_REPO}):I(me(),404)}catch{return new Response("\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0645\u0624\u0642\u062A\u0629. \u062C\u0631\u0628 \u062A\u062D\u062F\u0651\u062B \u0627\u0644\u0635\u0641\u062D\u0629.",{status:500,headers:{"content-type":"text/plain; charset=utf-8"}})}}};export{so as default};
+      <a class="btn" href="/">\u0627\u0631\u062C\u0639 \u0644\u0644\u0631\u0626\u064A\u0633\u064A\u0629</a></div></section>`
+  });
+}
+async function createGift(request, env, origin) {
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629." }, 400);
+  }
+  const s = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+  const tpl = themeByKey(s(body.template, 20)).key;
+  const toName = s(body.toName, 40);
+  const fromName = s(body.fromName, 40) || "\u062D\u062F \u0628\u064A\u062D\u0628\u0643";
+  const message = s(body.message, 1500);
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(String(body.start)) ? body.start : "";
+  const password = String(body.password || "");
+  if (!toName) return json({ error: "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u0644\u0645." }, 400);
+  if (message.length < 4) return json({ error: "\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0642\u0635\u064A\u0631\u0629 \u062C\u062F\u064B\u0627." }, 400);
+  if (!start) return json({ error: "\u0627\u062E\u062A\u0627\u0631 \u062A\u0627\u0631\u064A\u062E \u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u062D\u0643\u0627\u064A\u0629." }, 400);
+  if (password.length < 4) return json({ error: "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0644\u0627\u0632\u0645 4 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644." }, 400);
+  const photosIn = Array.isArray(body.photos) ? body.photos : [];
+  const photos = [];
+  let bytes = 0;
+  for (const ph of photosIn.slice(0, 10)) {
+    const v = String(ph || "");
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(v)) continue;
+    bytes += v.length;
+    photos.push(v);
+  }
+  if (bytes > 9 * 1024 * 1024) return json({ error: "\u0627\u0644\u0635\u0648\u0631 \u0643\u0628\u064A\u0631\u0629 \u0623\u0648\u064A\u060C \u0642\u0644\u0644 \u0639\u062F\u062F \u0627\u0644\u0635\u0648\u0631 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }, 413);
+  const songRaw = s(body.song, 300);
+  let song = { type: "none", value: "" };
+  if (songRaw) {
+    const yt = songRaw.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    if (yt) song = { type: "youtube", value: yt[1] };
+    else if (/^https?:\/\//.test(songRaw)) song = { type: "audio", value: songRaw };
+    else return json({ error: "\u0644\u064A\u0646\u0643 \u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0645\u0634 \u0645\u0641\u0647\u0648\u0645. \u062D\u0637 \u0644\u064A\u0646\u0643 \u064A\u0648\u062A\u064A\u0648\u0628 \u0623\u0648 \u0645\u0644\u0641 \u0635\u0648\u062A\u064A." }, 400);
+  }
+  const st = await getStore(env);
+  if (st) {
+    const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "x";
+    const rlKey = "rl:" + ip.split(",")[0] + ":" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 13);
+    const n = Number(await st.get(rlKey) || 0);
+    if (n > 25) return json({ error: "\u062C\u0631\u0628\u062A \u062A\u0639\u0645\u0644 \u0647\u062F\u0627\u064A\u0627 \u0643\u062A\u064A\u0631 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0627\u0633\u062A\u0646\u0649 \u0634\u0648\u064A\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }, 429);
+    await st.put(rlKey, String(n + 1), { expirationTtl: 3600 });
+  }
+  const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const hash = await hashPassword(password, salt);
+  const slug = slugify(7);
+  const gift = {
+    slug,
+    template: tpl,
+    fromName,
+    toName,
+    message,
+    start,
+    surprise: s(body.surprise, 160),
+    promises: (Array.isArray(body.promises) ? body.promises : []).map((x) => s(x, 120)).filter(Boolean).slice(0, 8),
+    song,
+    photos,
+    pass: { salt, hash },
+    createdAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  if (!st) return json({ error: "\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A." }, 503);
+  const record = JSON.stringify(gift);
+  if (st.putAsync) st.putAsync("gift:" + slug, record);
+  else await st.put("gift:" + slug, record);
+  const link = origin + "/g/" + slug;
+  return json({ slug, url: link, qr: await qrSvg(link) });
+}
+var app_default = {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const secret = env.SESSION_SECRET || "minnilek-dev-secret";
+    const origin = url.origin;
+    try {
+      if (request.method === "GET" && path === "/") return html(homePage());
+      if (request.method === "GET" && path === "/demo") return html(demoPage());
+      if (request.method === "GET" && path.startsWith("/demo/")) {
+        const key = path.slice(6);
+        if (!THEMES.some((t) => t.key === key)) return html(notFound(), 404);
+        return html(giftPage({ gift: demoGift(key), url: origin + "/demo/" + key, demo: true }));
+      }
+      if (request.method === "GET" && path === "/new") return html(builderPage());
+      if (request.method === "GET" && path === "/new-order") {
+        const sel = url.searchParams.get("package") || "plus";
+        return html(startPage(["basic", "plus", "full"].includes(sel) ? sel : "plus"));
+      }
+      const store = cached(await getStore(env));
+      if (request.method === "POST" && path === "/api/order/start") {
+        let body;
+        try {
+          body = await request.json();
+        } catch (e) {
+          return json({ error: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629." }, 400);
+        }
+        if (!store) return json({ error: "\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A." }, 503);
+        const r = await startOrder(store, body, origin);
+        if (r.error) return json(r, 400);
+        return json(r);
+      }
+      const pay = path.match(/^\/pay\/(ML-[A-Z0-9]{4,8})$/);
+      if (pay && request.method === "GET") {
+        const o = await getOrder(store, pay[1]);
+        if (!o) return html(notFound(), 404);
+        const t = url.searchParams.get("t") || "";
+        if (t !== o.token) return html(notFound(), 403);
+        return html(payPage(o, t));
+      }
+      const pr = path.match(/^\/api\/order\/(ML-[A-Z0-9]{4,8})\/proof$/);
+      if (pr && request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch (e) {
+          return json({ error: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629." }, 400);
+        }
+        const r = await saveProof(store, pr[1], body);
+        if (r.error) return json({ error: r.error }, r.code || 400);
+        return json(r);
+      }
+      const st = path.match(/^\/o\/(ML-[A-Z0-9]{4,8})$/);
+      if (st && request.method === "GET") {
+        const o = await getOrder(store, st[1]);
+        if (!o) return html(notFound(), 404);
+        const t = url.searchParams.get("t") || "";
+        if (t !== o.token) return html(notFound(), 403);
+        return html(statusPage(o, t));
+      }
+      if (path === "/admin" || path === "/admin/orders") {
+        if (!await adminOk(request.headers.get("cookie"), secret)) return html(adminLoginPage(url.searchParams.get("e") ? "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0645\u0634 \u0635\u062D." : ""));
+        const list = await listOrders(store);
+        return html(adminListPage(list, countByStatus(list)));
+      }
+      if (request.method === "POST" && path === "/admin/login") {
+        const form = new URLSearchParams(await request.text());
+        const h = await sha256hex(String(form.get("password") || ""));
+        if (h !== ADMIN_HASH) return redirect("/admin?e=1");
+        return redirect("/admin/orders", { "set-cookie": await adminCookie(secret) });
+      }
+      if (request.method === "POST" && path === "/admin/logout") {
+        return redirect("/admin", { "set-cookie": "ml_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" });
+      }
+      const ad = path.match(/^\/admin\/order\/(ML-[A-Z0-9]{4,8})$/);
+      if (ad && request.method === "GET") {
+        if (!await adminOk(request.headers.get("cookie"), secret)) return redirect("/admin");
+        const o = await getOrder(store, ad[1]);
+        if (!o) return html(notFound(), 404);
+        return html(adminDetailPage(o));
+      }
+      const act = path.match(/^\/admin\/order\/(ML-[A-Z0-9]{4,8})\/(confirm|reject)$/);
+      if (act && request.method === "POST") {
+        if (!await adminOk(request.headers.get("cookie"), secret)) return redirect("/admin");
+        if (act[2] === "confirm") await setStatus(store, act[1], "paid");
+        else {
+          const form = new URLSearchParams(await request.text());
+          const reason = String(form.get("reason") || "").trim().slice(0, 160) || "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u062A\u062D\u0648\u064A\u0644";
+          await setStatus(store, act[1], "rejected", reason);
+        }
+        return redirect("/admin/order/" + act[1]);
+      }
+      const pf = path.match(/^\/admin\/proof\/(ML-[A-Z0-9]{4,8})$/);
+      if (pf && request.method === "GET") {
+        if (!await adminOk(request.headers.get("cookie"), secret)) return redirect("/admin");
+        const img = await proofImage(store, pf[1]);
+        if (!img) return new Response("", { status: 404 });
+        const m2 = img.match(/^data:(image\/[a-z]+);base64,(.*)$/);
+        if (!m2) return new Response("", { status: 404 });
+        const bin = Uint8Array.from(atob(m2[2]), (c) => c.charCodeAt(0));
+        return new Response(bin, { headers: { "content-type": m2[1], "cache-control": "no-store" } });
+      }
+      if (request.method === "POST" && path === "/api/gift") return await createGift(request, env, origin);
+      const m = path.match(/^\/g\/([a-z0-9]{4,16})$/);
+      if (m) {
+        const slug = m[1];
+        const st2 = await getStore(env);
+        const raw = st2 ? await st2.get("gift:" + slug) : null;
+        if (!raw) return html(notFound(), 404);
+        const gift = JSON.parse(raw);
+        const ok = await validSession(slug, request.headers.get("cookie"), secret);
+        if (!ok) return html(gatePage({ theme: gift.template, toName: gift.toName, slug }));
+        const link = origin + "/g/" + slug;
+        return html(giftPage({ gift, url: link, qr: await qrSvg(link, 170) }));
+      }
+      const u = path.match(/^\/g\/([a-z0-9]{4,16})\/unlock$/);
+      if (u && request.method === "POST") {
+        const slug = u[1];
+        const st2 = await getStore(env);
+        const raw = st2 ? await st2.get("gift:" + slug) : null;
+        if (!raw) return html(notFound(), 404);
+        const gift = JSON.parse(raw);
+        const form = new URLSearchParams(await request.text());
+        const pass = String(form.get("password") || "");
+        const h = await hashPassword(pass, gift.pass.salt);
+        if (h !== gift.pass.hash) {
+          return html(gatePage({ theme: gift.template, toName: gift.toName, slug, error: "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0645\u0634 \u0635\u062D\u060C \u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }), 401);
+        }
+        const c = await sessionCookie(slug, secret);
+        return new Response(null, {
+          status: 303,
+          headers: {
+            location: "/g/" + slug,
+            "set-cookie": `${c.name}=${encodeURIComponent(c.value)}; Path=/g/${slug}; Max-Age=604800; HttpOnly; Secure; SameSite=Lax`
+          }
+        });
+      }
+      const q = path.match(/^\/g\/([a-z0-9]{4,16})\/qr\.svg$/);
+      if (q) {
+        const svg = await qrSvg(origin + "/g/" + q[1], 240);
+        return new Response(svg, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      }
+      if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /g/\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
+      if (path === "/healthz") return json({ ok: true, orders: true, kind: env.GITHUB_TOKEN && env.GIFTS_REPO ? "github" : env.GIFTS ? "kv" : env.HF_TOKEN ? "hf" : env.NETLIFY_BLOBS ? "blobs" : "none", gh: !!env.GITHUB_TOKEN, repo: !!env.GIFTS_REPO });
+      return html(notFound(), 404);
+    } catch (err) {
+      return new Response("\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0645\u0624\u0642\u062A\u0629. \u062C\u0631\u0628 \u062A\u062D\u062F\u0651\u062B \u0627\u0644\u0635\u0641\u062D\u0629.", { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+  }
+};
+export {
+  app_default as default
+};
