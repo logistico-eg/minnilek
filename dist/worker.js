@@ -2718,8 +2718,13 @@ document.getElementById('gift').addEventListener('submit',async(e)=>{
     if(!r.ok)throw new Error(j.error||'\u0645\u0634 \u0639\u0627\u0631\u0641 \u0623\u0639\u0645\u0644 \u0627\u0644\u0647\u062F\u064A\u0629 \u062F\u0644\u0648\u0642\u062A\u064A.');
     document.getElementById('gift').classList.add('hidden');
     const box=document.getElementById('result');box.classList.remove('hidden');
-    document.getElementById('r-link').textContent=j.url;
+    document.getElementById('r-link').textContent='\u0628\u062A\u062C\u0647\u0632...';
     document.getElementById('r-open').href=j.url;
+    for(let k=0;k<40;k++){
+      try{const q=await fetch('/api/gift/'+j.slug+'/ready',{cache:'no-store'});const o=await q.json();if(o.ready)break;}catch(_){}
+      await new Promise(r=>setTimeout(r,1000));
+    }
+    document.getElementById('r-link').textContent=j.url;
     document.getElementById('r-qr').innerHTML=j.qr||'';
     const msg='\u0647\u062F\u064A\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u2709\\n'+j.url+'\\n\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F: '+(pass);
     document.getElementById('r-wa').href='https://wa.me/?text='+encodeURIComponent(msg);
@@ -3574,6 +3579,23 @@ function notFound() {
       <a class="btn" href="/">\u0627\u0631\u062C\u0639 \u0644\u0644\u0631\u0626\u064A\u0633\u064A\u0629</a></div></section>`
   });
 }
+function preparingPage(slug, w) {
+  const next = "/g/" + slug + "?w=" + (w + 1);
+  if (w >= 10) return notFound();
+  return layout({
+    title: "\u0627\u0644\u0647\u062F\u064A\u0629 \u0628\u062A\u062A\u062C\u0647\u0632 \xB7 " + SITE.brand,
+    body: `<section><div class="wrap center" style="padding:64px 0;max-width:520px">
+      <div style="font-size:44px">\u2709</div>
+      <h1>\u0627\u0644\u0647\u062F\u064A\u0629 \u0628\u062A\u062A\u062C\u0647\u0632</h1>
+      <p style="color:var(--ink-soft)">\u0644\u062D\u0638\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u0633\u060C \u0627\u0644\u0635\u0641\u062D\u0629 \u0647\u062A\u0641\u062A\u062D \u0644\u0648\u062D\u062F\u0647\u0627.</p>
+      <div style="height:6px;border-radius:99px;background:#f0e2dc;overflow:hidden;margin-top:18px">
+        <div style="height:100%;width:40%;background:var(--rose);animation:mlbar 1.2s ease-in-out infinite alternate"></div>
+      </div>
+      <style>@keyframes mlbar{from{transform:translateX(-40%)}to{transform:translateX(160%)}}</style>
+    </div></section>`,
+    head: '<meta http-equiv="refresh" content="3;url=' + next + '">'
+  });
+}
 async function createGift(request, env, origin) {
   let body;
   try {
@@ -3745,12 +3767,18 @@ var app_default = {
         return new Response(bin, { headers: { "content-type": m2[1], "cache-control": "no-store" } });
       }
       if (request.method === "POST" && path === "/api/gift") return await createGift(request, env, origin);
+      const rdy = path.match(/^\/api\/gift\/([a-z0-9]{4,16})\/ready$/);
+      if (rdy) {
+        const stR = await getStore(env);
+        const rawR = stR ? await stR.get("gift:" + rdy[1]) : null;
+        return json({ ready: !!rawR }, 200, { "cache-control": "no-store" });
+      }
       const m = path.match(/^\/g\/([a-z0-9]{4,16})$/);
       if (m) {
         const slug = m[1];
         const st2 = await getStore(env);
         const raw = st2 ? await st2.get("gift:" + slug) : null;
-        if (!raw) return html(notFound(), 404);
+        if (!raw) return html(preparingPage(slug, Number(url.searchParams.get("w") || 0)));
         const gift = JSON.parse(raw);
         const ok = await validSession(slug, request.headers.get("cookie"), secret);
         if (!ok) return html(gatePage({ theme: gift.template, toName: gift.toName, slug }));
