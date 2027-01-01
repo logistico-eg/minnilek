@@ -3581,7 +3581,6 @@ function notFound() {
 }
 function preparingPage(slug, w) {
   const next = "/g/" + slug + "?w=" + (w + 1);
-  if (w >= 10) return notFound();
   return layout({
     title: "\u0627\u0644\u0647\u062F\u064A\u0629 \u0628\u062A\u062A\u062C\u0647\u0632 \xB7 " + SITE.brand,
     body: `<section><div class="wrap center" style="padding:64px 0;max-width:520px">
@@ -3778,7 +3777,11 @@ var app_default = {
         const slug = m[1];
         const st2 = await getStore(env);
         const raw = st2 ? await st2.get("gift:" + slug) : null;
-        if (!raw) return html(preparingPage(slug, Number(url.searchParams.get("w") || 0)));
+        if (!raw) {
+          const w = Number(url.searchParams.get("w") || 0);
+          if (w >= 10) return html(notFound(), 404);
+          return html(preparingPage(slug, w));
+        }
         const gift = JSON.parse(raw);
         const ok = await validSession(slug, request.headers.get("cookie"), secret);
         if (!ok) return html(gatePage({ theme: gift.template, toName: gift.toName, slug }));
