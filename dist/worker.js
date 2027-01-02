@@ -3957,6 +3957,10 @@ var app_default = {
       if (path === "/healthz") return json({ ok: true, orders: true, kind: env.GITHUB_TOKEN && env.GIFTS_REPO ? "github" : env.GIFTS ? "kv" : env.HF_TOKEN ? "hf" : env.NETLIFY_BLOBS ? "blobs" : "none", gh: !!env.GITHUB_TOKEN, repo: !!env.GIFTS_REPO });
       return html(notFound(), 404);
     } catch (err) {
+      try {
+        console.error("worker error:", err && err.stack || String(err));
+      } catch (e) {
+      }
       return new Response("\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0645\u0624\u0642\u062A\u0629. \u062C\u0631\u0628 \u062A\u062D\u062F\u0651\u062B \u0627\u0644\u0635\u0641\u062D\u0629.", { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } });
     }
   }
