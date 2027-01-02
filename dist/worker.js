@@ -2815,8 +2815,9 @@ document.getElementById('gift').addEventListener('submit',async(e)=>{
   };
   try{
     const r=await fetch('/api/gift',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
-    const j=await r.json();
-    if(!r.ok)throw new Error(j.error||'\u0645\u0634 \u0639\u0627\u0631\u0641 \u0623\u0639\u0645\u0644 \u0627\u0644\u0647\u062F\u064A\u0629 \u062F\u0644\u0648\u0642\u062A\u064A.');
+    const raw=await r.text();
+    let j=null; try{j=JSON.parse(raw);}catch(_){j=null;}
+    if(!r.ok||!j)throw new Error((j&&j.error)||'\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0645\u0634 \u0631\u0627\u0636\u064A \u064A\u0639\u0645\u0644 \u0627\u0644\u0647\u062F\u064A\u0629 \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0633\u062A\u0646\u0649 \u062B\u0627\u0646\u064A\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A \u2014 \u0644\u0648 \u0641\u0636\u0644\u062A \u0627\u0644\u0645\u0634\u0643\u0644\u0629 \u0643\u0644\u0651\u0645\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628.');
     document.getElementById('gift').classList.add('hidden');
     const box=document.getElementById('result');box.classList.remove('hidden');
     document.getElementById('r-link').textContent='\u0628\u062A\u062C\u0647\u0632...';
@@ -3568,13 +3569,21 @@ async function getStore(env) {
         return fromB64(j.content || "");
       },
       put: async (k, v) => {
-        let sha;
-        const e = await fetch(api(k), { headers: hdr });
-        if (e.ok) sha = (await e.json()).sha;
-        const body = { message: "update " + k, content: toB64(v) };
-        if (sha) body.sha = sha;
-        const r = await fetch(api(k), { method: "PUT", headers: { ...hdr, "content-type": "application/json" }, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error("github store failed " + r.status);
+        const putOnce = async () => {
+          let sha;
+          const e = await fetch(api(k), { headers: hdr });
+          if (e.ok) sha = (await e.json()).sha;
+          const body = { message: "update " + k, content: toB64(v) };
+          if (sha) body.sha = sha;
+          const r = await fetch(api(k), { method: "PUT", headers: { ...hdr, "content-type": "application/json" }, body: JSON.stringify(body) });
+          return r.status;
+        };
+        let status = await putOnce();
+        if (status === 409 || status === 422) {
+          await new Promise((r) => setTimeout(r, 400));
+          status = await putOnce();
+        }
+        if (status >= 300) throw new Error("github store failed " + status);
       }
     };
   }
