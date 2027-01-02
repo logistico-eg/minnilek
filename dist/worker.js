@@ -3835,6 +3835,32 @@ var app_default = {
         if (t !== o.token) return html(notFound(), 403);
         return html(statusPage(o, t));
       }
+      const apiAct = path.match(/^\/api\/admin\/orders\/(ML-[A-Z0-9]{4,8})\/(confirm|reject)$/);
+      if (apiAct && request.method === "POST") {
+        const tok = request.headers.get("x-admin-token") || "";
+        if (!env.ADMIN_API_TOKEN || tok !== env.ADMIN_API_TOKEN) return json({ ok: false, error: "unauthorized" }, 401);
+        let reason = "";
+        try {
+          const ct = request.headers.get("content-type") || "";
+          if (ct.includes("application/json")) {
+            const b = await request.json();
+            reason = String(b && b.reason || "").slice(0, 160);
+          } else {
+            const f = new URLSearchParams(await request.text());
+            reason = String(f.get("reason") || "").slice(0, 160);
+          }
+        } catch (e) {
+        }
+        const before = await getOrder(store, apiAct[1]);
+        if (!before) return json({ ok: false, error: "order_not_found" }, 404);
+        if (apiAct[2] === "confirm") {
+          if (!before.proof) return json({ ok: false, error: "no_proof", status: before.status }, 409);
+          const o2 = await setStatus(store, apiAct[1], "paid");
+          return json({ ok: !!o2, code: apiAct[1], status: o2 ? o2.status : before.status });
+        }
+        const o = await setStatus(store, apiAct[1], "rejected", reason || "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u062A\u062D\u0648\u064A\u0644");
+        return json({ ok: !!o, code: apiAct[1], status: o ? o.status : before.status });
+      }
       if (path === "/admin" || path === "/admin/orders") {
         if (!await adminOk(request.headers.get("cookie"), secret)) return html(adminLoginPage(url.searchParams.get("e") ? "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0645\u0634 \u0635\u062D." : ""));
         const list = await listOrders(store);
