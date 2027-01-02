@@ -3153,14 +3153,12 @@ function cached(store) {
     async put(k, v) {
       cache.set(k, v);
       try {
-        if (store.putAsync) store.putAsync(k, v);
+        if (store.putAsync) await store.putAsync(k, v);
         else await store.put(k, v);
       } catch (e) {
         setTimeout(() => {
-          try {
-            store.put(k, v);
-          } catch (e2) {
-          }
+          Promise.resolve().then(() => store.put(k, v)).catch(() => {
+          });
         }, 1500);
       }
     },
@@ -3750,8 +3748,8 @@ async function createGift(request, env, origin) {
     const rlKey = "rl:" + ip.split(",")[0] + ":" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 13);
     const n = Number(await st.get(rlKey) || 0);
     if (n > 25) return json({ error: "\u062C\u0631\u0628\u062A \u062A\u0639\u0645\u0644 \u0647\u062F\u0627\u064A\u0627 \u0643\u062A\u064A\u0631 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0627\u0633\u062A\u0646\u0649 \u0634\u0648\u064A\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }, 429);
-    if (st.putAsync) st.putAsync(rlKey, String(n + 1), { expirationTtl: 3600 });
-    else await st.put(rlKey, String(n + 1), { expirationTtl: 3600 });
+    Promise.resolve().then(() => st.put(rlKey, String(n + 1), { expirationTtl: 3600 })).catch(() => {
+    });
   }
   const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await hashPassword(password, salt);
