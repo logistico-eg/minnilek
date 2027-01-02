@@ -2378,6 +2378,8 @@ async function notify(env, order, kind, origin) {
       const u = "https://api.callmebot.com/whatsapp.php?phone=" + phone + "&text=" + encodeURIComponent(text) + "&apikey=" + encodeURIComponent(env.CALLMEBOT_APIKEY);
       const r = await fetch(u);
       const body = await r.text().catch(() => "");
+      result.waStatus = r.status;
+      result.waBody = String(body).replace(/\s+/g, " ").slice(0, 160);
       if (r.ok && !/error|invalid|not allowed/i.test(body)) {
         result.via = "whatsapp";
         result.ok = true;
